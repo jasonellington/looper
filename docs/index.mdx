@@ -1,55 +1,195 @@
 ---
-title: "Introduction"
-description: "Looper is an open-source AI caddie. It turns your launch monitor data into club decisions you can trust."
-keywords: ["golf", "launch monitor", "caddie", "mcp", "ball flight"]
-icon: "flag"
+title: "Looper"
+sidebarTitle: "Home"
+description: "An open-source AI caddie. Turn launch monitor data into club decisions in Claude, in your app, or in your own code."
+keywords: ["golf", "ai caddie", "launch monitor", "mcp", "ball flight", "plays like"]
+mode: "custom"
 ---
 
-Every launch monitor exports data in its own format, and most golfers never do anything with it beyond the session screen. Looper reads that data, normalizes it, and answers the questions you actually have on the course: how far you really hit each club, how far a shot plays today, and what to hit.
+<LandingPage />
 
-You can use Looper three ways:
+export const LandingPage = () => {
+  const flight = "M 70 330 C 380 40, 790 10, 1010 330";
+  const yards = [0, 50, 100, 150, 200, 250, 300];
+  const ways = [
+    {
+      title: "Ask your AI caddie",
+      body: "Connect the MCP server to Claude, Cursor, or any MCP client and ask in plain language.",
+      href: "/mcp/connect",
+      cta: "Connect the MCP server",
+      code: "claude mcp add looper -- \\\n  node dist/mcp/server.js",
+    },
+    {
+      title: "Call the API",
+      body: "Run the REST API and call it from your app, sim, or scorecard.",
+      href: "/api-reference/introduction",
+      cta: "Explore the API",
+      code: "POST /v1/plays-like\n{ \"distance_yd\": 157,\n  \"wind_mph\": 10 }\n→ { \"plays_like_yd\": 172.7 }",
+    },
+    {
+      title: "Use the library",
+      body: "Import the golf math straight into your own TypeScript project.",
+      href: "/quickstart#use-the-library",
+      cta: "Read the quickstart",
+      code: "simulateFlight({\n  ballSpeed: 165,\n  launchAngle: 12.5,\n  spin: 2600,\n}) // 274.8 yd carry",
+    },
+  ];
+  const stats = [
+    { value: "6", label: "MCP tools" },
+    { value: "8", label: "API endpoints" },
+    { value: "12", label: "club profiles" },
+    { value: "MIT", label: "licensed" },
+  ];
 
-<Columns cols={3}>
-  <Card title="Ask an AI caddie" icon="bot" href="/mcp/overview">
-    Connect the MCP server to Claude, Cursor, or any MCP client and ask in plain language.
-  </Card>
-  <Card title="Call the API" icon="square-terminal" href="/api-reference/introduction">
-    Run the REST API and call it from your app, sim, or scorecard.
-  </Card>
-  <Card title="Use the library" icon="code" href="/quickstart#use-the-library">
-    Import the TypeScript functions directly into your own project.
-  </Card>
-</Columns>
+  return (
+    <div className="not-prose lp-root">
+      <style>{`
+        .lp-root { --lp-green: #16a34a; --lp-line: rgba(127,127,127,.2); }
+        .lp-glow { background: radial-gradient(60% 60% at 50% 0%, rgba(22,163,74,.22), transparent 70%); }
+        .lp-card { border: 1px solid var(--lp-line); background: rgba(127,127,127,.05); border-radius: 16px; }
+        .lp-card:hover { border-color: rgba(22,163,74,.55); }
+        .lp-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6; white-space: pre; overflow-x: auto; background: rgba(127,127,127,.1); border-radius: 10px; padding: 12px 14px; }
+        .lp-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; transition: transform .15s ease, opacity .15s ease; }
+        .lp-btn:hover { transform: translateY(-1px); opacity: .92; }
+        .lp-msg { animation: lp-in .5s ease both; }
+        .lp-msg:nth-child(2) { animation-delay: .6s; }
+        .lp-msg:nth-child(3) { animation-delay: 1.2s; }
+        .lp-msg:nth-child(4) { animation-delay: 1.8s; }
+        @keyframes lp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .lp-msg { animation: none; } }
+      `}</style>
 
-## How it fits together
+      {/* Hero */}
+      <section className="lp-glow" style={{ padding: "72px 24px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "grid", gap: 48, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "center" }}>
+          <div>
+            <a href="/changelog" style={{ display: "inline-flex", gap: 8, alignItems: "center", fontSize: 13, padding: "4px 12px", borderRadius: 999, border: "1px solid rgba(22,163,74,.45)", color: "var(--lp-green)", textDecoration: "none", fontWeight: 600 }}>
+              v0.1.0 is out <span aria-hidden="true">→</span>
+            </a>
+            <h1 className="text-gray-900 dark:text-white" style={{ fontSize: "clamp(40px, 6vw, 64px)", lineHeight: 1.02, fontWeight: 800, letterSpacing: "-0.03em", margin: "20px 0 16px" }}>
+              Your numbers.<br />
+              <span style={{ color: "var(--lp-green)" }}>Your caddie.</span>
+            </h1>
+            <p style={{ fontSize: 18, lineHeight: 1.6, opacity: 0.8, maxWidth: 520, margin: 0 }}>
+              Looper is an open-source AI caddie. It turns your launch monitor data into club decisions, in Claude, in your app, or in your own code.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
+              <a className="lp-btn" href="/quickstart" style={{ background: "var(--lp-green)", color: "#fff" }}>Get started <span aria-hidden="true">→</span></a>
+              <a className="lp-btn" href="/mcp/connect" style={{ border: "1px solid var(--lp-line)", color: "inherit" }}>Connect to Claude</a>
+              <a className="lp-btn" href="https://github.com/jasonellington/looper" style={{ border: "1px solid var(--lp-line)", color: "inherit" }}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+                GitHub
+              </a>
+            </div>
+          </div>
 
-```mermaid
-flowchart LR
-    A[Launch monitor CSV] --> B[Importers]
-    B --> C[(Sessions<br/>Open Shot Format)]
-    C --> D[Core<br/>flight, plays-like, distances]
-    D --> E[REST API]
-    D --> F[MCP server]
-    F --> G[Claude, Cursor,<br/>any MCP client]
-    E --> H[Your app or sim]
-```
+          {/* Chat mock */}
+          <div className="lp-card" style={{ padding: 18, display: "grid", gap: 12, fontSize: 14, boxShadow: "0 20px 60px -30px rgba(22,163,74,.5)" }} aria-label="Example AI caddie conversation">
+            <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, opacity: 0.6 }}>
+              <span style={{ width: 8, height: 8, borderRadius: 99, background: "var(--lp-green)" }} /> Looper MCP server connected
+            </div>
+            <div className="lp-msg" style={{ justifySelf: "end", maxWidth: "85%", background: "var(--lp-green)", color: "#fff", padding: "10px 14px", borderRadius: "14px 14px 4px 14px" }}>
+              157 out, 10 mph into the wind, about 15 feet uphill. What should I hit?
+            </div>
+            <div className="lp-msg" style={{ display: "grid", gap: 6 }}>
+              <div className="lp-code" style={{ padding: "8px 12px" }}>plays_like → <strong>177.7 yd</strong>  (wind +15.7, elevation +5.0)</div>
+              <div className="lp-code" style={{ padding: "8px 12px" }}>get_my_distances → 5i 189 · <strong>6i 176</strong> · 7i 158</div>
+            </div>
+            <div className="lp-msg" style={{ maxWidth: "90%", padding: "10px 14px", borderRadius: "14px 14px 14px 4px", background: "rgba(127,127,127,.12)" }}>
+              It plays about <strong>178</strong>. Your 6 iron averages 176 carry, so hit a full 6 and take dead aim at the middle of the green.
+            </div>
+          </div>
+        </div>
+      </section>
 
-- **Importers** turn a device's export into the [Open Shot Format](/concepts/open-shot-format).
-- **Core** does the golf math: [ball flight](/concepts/ball-flight), [plays-like distance](/concepts/plays-like), and your per-club distances.
-- **The API and the MCP server** expose the same core to apps and to AI agents.
+      {/* Ball flight */}
+      <section style={{ padding: "8px 24px 0" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <svg viewBox="0 0 1080 380" style={{ width: "100%", display: "block" }} role="img" aria-label="Animated driver flight carrying 274.8 yards">
+            <defs>
+              <linearGradient id="lp-trail" x1="0" x2="1">
+                <stop offset="0" stopColor="#16a34a" stopOpacity="0.1" />
+                <stop offset="1" stopColor="#16a34a" stopOpacity="1" />
+              </linearGradient>
+            </defs>
+            <line x1="40" y1="330" x2="1050" y2="330" stroke="rgba(127,127,127,.35)" />
+            {yards.map((y) => {
+              const x = 70 + (y / 275) * 940;
+              return (
+                <g key={y}>
+                  <line x1={x} y1="330" x2={x} y2="338" stroke="rgba(127,127,127,.5)" />
+                  <text x={x} y="356" fontSize="13" textAnchor="middle" fill="currentColor" opacity="0.55">{y}</text>
+                </g>
+              );
+            })}
+            <path d={flight} fill="none" stroke="rgba(127,127,127,.18)" strokeWidth="2" strokeDasharray="4 8" />
+            <path d={flight} fill="none" stroke="url(#lp-trail)" strokeWidth="4" strokeLinecap="round" strokeDasharray="1400" strokeDashoffset="1400">
+              <animate attributeName="stroke-dashoffset" values="1400;0;0" keyTimes="0;0.65;1" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.15 0.55 0.35 1;0 0 1 1" />
+            </path>
+            <circle r="9" fill="#fff" stroke="#16a34a" strokeWidth="2">
+              <animateMotion path={flight} dur="4.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.65;1" calcMode="spline" keySplines="0.15 0.55 0.35 1;0 0 1 1" />
+            </circle>
+            <circle cx="1010" cy="330" r="6" fill="none" stroke="#16a34a" strokeWidth="2" opacity="0">
+              <animate attributeName="r" values="6;6;34;34" keyTimes="0;0.65;0.85;1" dur="4.5s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0;0.9;0;0" keyTimes="0;0.65;0.85;1" dur="4.5s" repeatCount="indefinite" />
+            </circle>
+            <g opacity="0">
+              <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.62;0.7;0.95;1" dur="4.5s" repeatCount="indefinite" />
+              <text x="1010" y="292" textAnchor="middle" fontSize="26" fontWeight="800" fill="#16a34a">274.8 yd</text>
+              <text x="1010" y="312" textAnchor="middle" fontSize="13" fill="currentColor" opacity="0.7">carry · 110 ft apex</text>
+            </g>
+            <text x="70" y="372" fontSize="12" fill="currentColor" opacity="0.5">165 mph · 12.5° launch · 2,600 rpm, simulated by Looper</text>
+          </svg>
+        </div>
+      </section>
 
-## What's in v0.1.0
+      {/* Stats */}
+      <section style={{ padding: "32px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", borderTop: "1px solid var(--lp-line)", borderBottom: "1px solid var(--lp-line)" }}>
+          {stats.map((s) => (
+            <div key={s.label} style={{ padding: "22px 8px", textAlign: "center" }}>
+              <div style={{ fontSize: 32, fontWeight: 800, color: "var(--lp-green)" }}>{s.value}</div>
+              <div style={{ fontSize: 14, opacity: 0.7 }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
 
-| Capability | Library | API | MCP |
-|---|---|---|---|
-| Simulate a shot from launch data | `simulateFlight` | `POST /v1/shots/simulate` | `simulate_shot` |
-| Plays-like distance | `playsLike` | `POST /v1/plays-like` | `plays_like` |
-| Default club profiles | `CLUBS` | `GET /v1/clubs` | `list_clubs` |
-| Import a session | `importSession` | `POST /v1/sessions` | `import_session` |
-| Your distances per club | `distancesByClub` | `GET /v1/distances` | `get_my_distances` |
+      {/* Three ways in */}
+      <section style={{ padding: "40px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <h2 className="text-gray-900 dark:text-white" style={{ fontSize: 32, fontWeight: 800, letterSpacing: "-0.02em", margin: "0 0 8px" }}>One core, three ways in</h2>
+          <p style={{ fontSize: 16, opacity: 0.75, margin: "0 0 28px", maxWidth: 640 }}>
+            Ball flight, plays-like distance, and your real club distances, shared by every interface.
+          </p>
+          <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
+            {ways.map((w) => (
+              <a key={w.title} href={w.href} className="lp-card" style={{ padding: 20, display: "grid", gap: 12, alignContent: "start", textDecoration: "none", color: "inherit", minWidth: 0 }}>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>{w.title}</div>
+                <div style={{ fontSize: 14, opacity: 0.75, lineHeight: 1.55 }}>{w.body}</div>
+                <div className="lp-code">{w.code}</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "var(--lp-green)" }}>{w.cta} →</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
 
-See the [changelog](/changelog) for release history.
-
-<Card title="Get started" icon="rocket" href="/quickstart" horizontal>
-  Install Looper and simulate your first shot in a few minutes.
-</Card>
+      {/* Open source CTA */}
+      <section style={{ padding: "24px 24px 88px" }}>
+        <div className="lp-card lp-glow" style={{ maxWidth: 1120, margin: "0 auto", padding: "40px 32px", display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ maxWidth: 620, minWidth: 0 }}>
+            <h2 className="text-gray-900 dark:text-white" style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", margin: "0 0 8px" }}>Bring your launch monitor</h2>
+            <p style={{ fontSize: 16, opacity: 0.75, margin: 0, lineHeight: 1.6 }}>
+              Every device exports data differently. The Open Shot Format gives it one shape. Add an importer for yours and every Looper tool works with it.
+            </p>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+            <a className="lp-btn" href="/contributing/add-an-importer" style={{ background: "var(--lp-green)", color: "#fff" }}>Add an importer</a>
+            <a className="lp-btn" href="/concepts/open-shot-format" style={{ border: "1px solid var(--lp-line)", color: "inherit" }}>Open Shot Format</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

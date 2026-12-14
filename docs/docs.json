@@ -13,6 +13,9 @@
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"
   },
+  "icons": {
+    "library": "lucide"
+  },
   "banner": {
     "content": "Looper v0.1.0 is out: shot simulation, plays-like distances, and an MCP server. [See what's new](/changelog)",
     "dismissible": true
@@ -20,11 +23,15 @@
   "navbar": {
     "links": [
       {
+        "label": "Ask AI",
+        "href": "/ask-ai"
+      },
+      {
         "label": "Changelog",
         "href": "/changelog"
       },
       {
-        "label": "GitHub",
+        "type": "github",
         "href": "https://github.com/jasonellington/looper"
       }
     ],
@@ -37,7 +44,7 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Documentation",
+        "tab": "Docs",
         "icon": "book-open",
         "groups": [
           {
@@ -46,7 +53,16 @@
               "introduction",
               "quickstart",
               "authentication",
-              "errors"
+              "changelog"
+            ]
+          },
+          {
+            "group": "AI caddie",
+            "pages": [
+              "mcp/overview",
+              "mcp/connect",
+              "mcp/tools",
+              "mcp/example-prompts"
             ]
           },
           {
@@ -61,29 +77,9 @@
             "group": "Guides",
             "pages": [
               "guides/import-a-session",
-              "guides/know-your-distances"
-            ]
-          },
-          {
-            "group": "Contributing",
-            "pages": [
+              "guides/know-your-distances",
               "contributing/overview",
               "contributing/add-an-importer"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "AI caddie",
-        "icon": "bot",
-        "groups": [
-          {
-            "group": "MCP server",
-            "pages": [
-              "mcp/overview",
-              "mcp/connect",
-              "mcp/tools",
-              "mcp/example-prompts"
             ]
           }
         ]
@@ -96,39 +92,20 @@
           {
             "group": "Overview",
             "pages": [
-              "api-reference/introduction"
+              "api-reference/introduction",
+              "errors"
             ]
           },
           {
-            "group": "Shots",
+            "group": "Endpoints",
             "pages": [
-              "POST /v1/shots/simulate"
-            ]
-          },
-          {
-            "group": "Course",
-            "pages": [
-              "POST /v1/plays-like"
-            ]
-          },
-          {
-            "group": "Clubs",
-            "pages": [
+              "POST /v1/shots/simulate",
+              "POST /v1/plays-like",
               "GET /v1/clubs",
-              "GET /v1/clubs/{club_id}"
-            ]
-          },
-          {
-            "group": "Sessions",
-            "pages": [
+              "GET /v1/clubs/{club_id}",
               "POST /v1/sessions",
               "GET /v1/sessions",
-              "GET /v1/sessions/{session_id}"
-            ]
-          },
-          {
-            "group": "Distances",
-            "pages": [
+              "GET /v1/sessions/{session_id}",
               "GET /v1/distances"
             ]
           },
@@ -139,13 +116,6 @@
               "api-reference/models/session"
             ]
           }
-        ]
-      },
-      {
-        "tab": "Changelog",
-        "icon": "list-checks",
-        "pages": [
-          "changelog"
         ]
       }
     ]
@@ -166,6 +136,7 @@
   },
   "contextual": {
     "options": [
+      "assistant",
       "copy",
       "view",
       "chatgpt",

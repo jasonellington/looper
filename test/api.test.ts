@@ -33,6 +33,28 @@ describe("API", () => {
     expect(body.data[0].club).toBe("driver");
   });
 
+  it("simulates in conditions", async () => {
+    const shot = { ball_speed: 165, launch_angle: 12.5, spin: 2600 };
+    const post = (body: object) =>
+      app.request("/v1/shots/simulate", { method: "POST", headers: auth, body: JSON.stringify(body) }).then((r) => r.json());
+    const calm = await post(shot);
+    const windy = await post({ ...shot, conditions: { wind_mph: 20, wind_from_deg: 0 } });
+    expect(windy.carry_yd).toBeLessThan(calm.carry_yd);
+  });
+
+  it("rejects out-of-range conditions", async () => {
+    const res = await app.request("/v1/shots/simulate", {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify({ ball_speed: 165, launch_angle: 12.5, spin: 2600, conditions: { wind_mph: 90 } }),
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("reports the version", async () => {
+    expect((await (await app.request("/health")).json()).version).toBe("0.2.0");
+  });
+
   it("404s an unknown club", async () => {
     const res = await app.request("/v1/clubs/12i", { headers: auth });
     expect(res.status).toBe(404);

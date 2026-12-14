@@ -46,3 +46,22 @@ describe("Looper CSV", () => {
     expect(() => parseLooperCsv("club,carry_yd\n7i,150")).toThrow(/ball_speed_mph/);
   });
 });
+
+describe("simulateFlight conditions", () => {
+  const driver = { ballSpeed: 167, launchAngle: 10.9, spin: 2686 };
+  const still = simulateFlight(driver).carryYd;
+
+  it("carries shorter into a headwind and longer downwind", () => {
+    expect(simulateFlight(driver, { windMph: 15, windFromDeg: 0 }).carryYd).toBeLessThan(still - 10);
+    expect(simulateFlight(driver, { windMph: 15, windFromDeg: 180 }).carryYd).toBeGreaterThan(still + 5);
+  });
+
+  it("pushes the ball left in wind from the right", () => {
+    expect(simulateFlight(driver, { windMph: 15, windFromDeg: 90 }).lateralYd).toBeLessThan(-5);
+  });
+
+  it("carries farther at altitude and in heat", () => {
+    expect(simulateFlight(driver, { altitudeFt: 5280 }).carryYd).toBeGreaterThan(still + 5);
+    expect(simulateFlight(driver, { temperatureF: 95 }).carryYd).toBeGreaterThan(still);
+  });
+});

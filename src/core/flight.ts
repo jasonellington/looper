@@ -1,4 +1,4 @@
-import { airDensity, type Conditions } from "./air.js";
+import { airDensity, windVector, type Conditions } from "./air.js";
 
 /** Launch conditions for a single shot, as a launch monitor reports them. */
 export interface LaunchConditions {
@@ -85,12 +85,14 @@ function norm(a: Vec): number {
  *
  * Coordinates: x is downrange, y is up, z is right of the target line.
  * The ball starts on the target line; start direction is not modeled yet,
- * so lateral movement comes from spin axis tilt alone.
+ * so lateral movement comes from spin axis tilt and crosswind.
+ * Wind is uniform at every height.
  */
 export function simulateFlight(launch: LaunchConditions, conditions: Conditions = {}): FlightResult {
   validateLaunch(launch);
 
   const rho = airDensity(conditions);
+  const wind = windVector(conditions);
   const k = (0.5 * rho * BALL_AREA_M2) / BALL_MASS_KG;
 
   const speed = launch.ballSpeed * MPH_TO_MS;
@@ -108,20 +110,22 @@ export function simulateFlight(launch: LaunchConditions, conditions: Conditions 
   let nextSample = 0.1;
 
   while (t < MAX_TIME_S) {
-    const v = norm(vel);
+    // Aerodynamic forces depend on the ball's velocity relative to the air.
+    const rel: Vec = [vel[0] - wind[0], vel[1] - wind[1], vel[2] - wind[2]];
+    const v = norm(rel);
     const omega = omega0 * Math.exp(-t / SPIN_DECAY_S);
     const s = v > 0 ? (BALL_RADIUS_M * omega) / v : 0;
     const cd = DRAG_BASE + DRAG_PER_SPIN_FACTOR * s;
     const cl = LIFT_SCALE * Math.pow(s, LIFT_EXPONENT);
 
-    const vHat: Vec = [vel[0] / v, vel[1] / v, vel[2] / v];
+    const vHat: Vec = [rel[0] / v, rel[1] / v, rel[2] / v];
     const liftDir = cross(spinDir, vHat);
     const liftNorm = norm(liftDir) || 1;
 
     const acc: Vec = [
-      -k * cd * v * vel[0] + (k * cl * v * v * liftDir[0]) / liftNorm,
-      -k * cd * v * vel[1] + (k * cl * v * v * liftDir[1]) / liftNorm - GRAVITY,
-      -k * cd * v * vel[2] + (k * cl * v * v * liftDir[2]) / liftNorm,
+      -k * cd * v * rel[0] + (k * cl * v * v * liftDir[0]) / liftNorm,
+      -k * cd * v * rel[1] + (k * cl * v * v * liftDir[1]) / liftNorm - GRAVITY,
+      -k * cd * v * rel[2] + (k * cl * v * v * liftDir[2]) / liftNorm,
     ];
 
     const prev = pos;

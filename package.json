@@ -1,6 +1,6 @@
 {
   "name": "looper-golf",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An open-source AI caddie: launch monitor data in, smarter club decisions out. Library, REST API, and MCP server.",
   "license": "MIT",
   "type": "module",

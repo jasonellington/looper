@@ -7,12 +7,21 @@ import { playsLike } from "../core/playsLike.js";
 import { IMPORT_FORMATS, ImportError, importSession } from "../importers/index.js";
 import type { Session } from "../shots/schema.js";
 import { SessionStore } from "../store.js";
+import { VERSION } from "../version.js";
+
+export const ConditionsSchema = z.object({
+  wind_mph: z.number().min(0).max(60).optional(),
+  wind_from_deg: z.number().min(0).max(360).optional(),
+  temperature_f: z.number().min(-20).max(120).optional(),
+  altitude_ft: z.number().min(-1500).max(15000).optional(),
+});
 
 const SimulateBody = z.object({
   ball_speed: z.number(),
   launch_angle: z.number(),
   spin: z.number(),
   spin_axis: z.number().optional(),
+  conditions: ConditionsSchema.optional(),
 });
 
 const PlaysLikeBody = z.object({
@@ -56,7 +65,7 @@ export function createApp(options: { apiKey?: string; store?: SessionStore } = {
   const store = options.store ?? new SessionStore();
   const app = new Hono();
 
-  app.get("/health", (c) => c.json({ status: "ok", version: "0.1.0" }));
+  app.get("/health", (c) => c.json({ status: "ok", version: VERSION }));
 
   // Bearer auth on /v1, enabled when LOOPER_API_KEY is set.
   app.use("/v1/*", async (c, next) => {
@@ -76,6 +85,11 @@ export function createApp(options: { apiKey?: string; store?: SessionStore } = {
         launchAngle: body.data.launch_angle,
         spin: body.data.spin,
         spinAxis: body.data.spin_axis,
+      }, {
+        windMph: body.data.conditions?.wind_mph,
+        windFromDeg: body.data.conditions?.wind_from_deg,
+        temperatureF: body.data.conditions?.temperature_f,
+        altitudeFt: body.data.conditions?.altitude_ft,
       });
       return c.json({
         carry_yd: r.carryYd,

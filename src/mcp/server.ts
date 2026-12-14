@@ -9,9 +9,10 @@ import { simulateFlight } from "../core/flight.js";
 import { playsLike } from "../core/playsLike.js";
 import { IMPORT_FORMATS, importSession } from "../importers/index.js";
 import { SessionStore } from "../store.js";
+import { VERSION } from "../version.js";
 
 const store = new SessionStore();
-const server = new McpServer({ name: "looper", version: "0.1.0" });
+const server = new McpServer({ name: "looper", version: VERSION });
 
 /** Tool results use the same snake_case field names as the REST API. */
 function snake(value: unknown): unknown {
@@ -30,12 +31,27 @@ server.registerTool(
   "simulate_shot",
   {
     title: "Simulate shot",
-    description: "Simulate a golf shot's flight from launch monitor numbers. Returns carry, total, apex, descent angle, and curve.",
+    description:
+      "Simulate a golf shot's flight from launch monitor numbers, optionally in wind, heat or cold, and at altitude. Returns carry, total, apex, descent angle, and curve.",
     inputSchema: {
       ball_speed: z.number().describe("Ball speed in mph"),
       launch_angle: z.number().describe("Launch angle in degrees"),
       spin: z.number().describe("Total spin in rpm"),
       spin_axis: z.number().optional().describe("Spin axis tilt in degrees; positive curves right"),
+      conditions: z
+        .object({
+          wind_mph: z.number().min(0).max(60).optional().describe("Wind speed in mph"),
+          wind_from_deg: z
+            .number()
+            .min(0)
+            .max(360)
+            .optional()
+            .describe("Where the wind comes from: 0 headwind, 90 from the right, 180 tailwind, 270 from the left"),
+          temperature_f: z.number().min(-20).max(120).optional().describe("Air temperature in °F"),
+          altitude_ft: z.number().min(-1500).max(15000).optional().describe("Altitude above sea level in feet"),
+        })
+        .optional()
+        .describe("Weather and altitude; omit for 70°F at sea level with no wind"),
     },
     annotations: { readOnlyHint: true },
   },
@@ -46,6 +62,11 @@ server.registerTool(
         launchAngle: args.launch_angle,
         spin: args.spin,
         spinAxis: args.spin_axis,
+      }, {
+        windMph: args.conditions?.wind_mph,
+        windFromDeg: args.conditions?.wind_from_deg,
+        temperatureF: args.conditions?.temperature_f,
+        altitudeFt: args.conditions?.altitude_ft,
       });
       return json(result);
     } catch (e) {

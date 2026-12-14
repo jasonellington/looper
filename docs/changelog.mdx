@@ -6,6 +6,20 @@ icon: "list-checks"
 rss: true
 ---
 
+<Update label="December 14, 2026" description="v0.2.0" tags={["Release", "API", "MCP", "Library"]}>
+  ## Shots in wind, temperature, and altitude
+
+  Shot simulation now accounts for the weather and the course's altitude.
+
+  **Ball flight**
+  - `simulateFlight` takes optional conditions: wind speed and direction, temperature, and altitude. A headwind shortens carry, a tailwind lengthens it, and a crosswind moves the ball sideways. See [Ball flight](/concepts/ball-flight#conditions).
+  - Drag and lift now act on the ball's velocity relative to the air. Results in standard conditions (70°F at sea level with no wind) are unchanged.
+
+  **Interfaces**
+  - [`POST /v1/shots/simulate`](/api-reference/shots/simulate-a-shot) and the [`simulate_shot`](/mcp/tools#simulate_shot) MCP tool accept an optional `conditions` object with `wind_mph`, `wind_from_deg`, `temperature_f`, and `altitude_ft`.
+  - `GET /health` and the MCP server report version 0.2.0.
+</Update>
+
 <Update label="December 14, 2026" description="v0.1.0" tags={["Release", "API", "MCP", "Library"]}>
   ## First release
 

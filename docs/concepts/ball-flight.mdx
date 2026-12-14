@@ -5,7 +5,7 @@ keywords: ["ball flight", "physics", "carry", "spin", "drag", "magnus"]
 icon: "chart-spline"
 ---
 
-Looper computes a shot's flight from four launch monitor numbers. It steps the ball forward 1,000 times per second and applies three forces each step: gravity, drag, and lift from spin.
+Looper computes a shot's flight from four launch monitor numbers and, optionally, the weather and altitude. It steps the ball forward 1,000 times per second and applies three forces each step: gravity, drag, and lift from spin.
 
 ## Inputs
 
@@ -15,6 +15,32 @@ Looper computes a shot's flight from four launch monitor numbers. It steps the b
 | Launch angle (degrees) | Trades height for run. Too low and the ball doesn't carry. Too high and it balloons. |
 | Spin (rpm) | Creates lift and drag. More spin climbs higher and lands steeper. |
 | Spin axis (degrees) | Tilts the lift sideways. Positive curves right, negative curves left. |
+
+## Conditions
+
+By default, Looper simulates the shot at 70°F at sea level with no wind. Pass conditions to change that:
+
+| Condition | Range | What it does |
+|---|---|---|
+| Wind speed (mph) | 0 to 60 | Sets how hard the air moves. |
+| Wind direction (degrees) | 0 to 360 | Where the wind comes from, relative to the target line. `0` is a headwind, `90` is from the right, `180` is a tailwind, and `270` is from the left. |
+| Temperature (°F) | -20 to 120 | Warmer air is thinner, so the ball meets less drag and carries farther. |
+| Altitude (ft) | -1,500 to 15,000 | Air thins as you go up, so the ball carries farther. |
+
+Drag and lift act on the ball's velocity relative to the air, not relative to the ground. A headwind adds to that velocity, so the ball meets more drag and more lift: it climbs higher and carries shorter. A tailwind does the opposite. A crosswind pushes the ball sideways, on top of any curve from the spin axis. Wind is the same at every height.
+
+For the default driver, the simulation gives:
+
+| Conditions | Carry (yd) | Apex (ft) | Lateral (yd) |
+|---|---|---|---|
+| 70°F, sea level, no wind | 275.0 | 100.6 | 0.0 |
+| 10 mph headwind | 258.2 | 110.5 | 0.0 |
+| 10 mph tailwind | 287.8 | 91.3 | 0.0 |
+| 10 mph wind from the right | 274.9 | 100.9 | -15.2 |
+| 40°F | 268.9 | 103.6 | 0.0 |
+| 5,000 ft altitude | 290.9 | 90.6 | 0.0 |
+
+Negative lateral values are left of the target line.
 
 ## The forces
 
@@ -39,7 +65,7 @@ These are the simulated flights for three of the [default club profiles](/api-re
 <FlightChart />
 
 <Note>
-  The drag and lift coefficients are fitted so the driver and pitching wedge land within a yard of tour-average carry. Other clubs run long in v0.1.0: about 10 to 12 yards for the fairway woods and the 3 through 6 irons, and 4 to 6 yards for the hybrid and the 7 through 9 irons. Roll is a rough estimate based on carry and descent angle, assuming a normal fairway.
+  The drag and lift coefficients are fitted so the driver and pitching wedge land within a yard of tour-average carry. Other clubs run long in v0.2.0: about 10 to 12 yards for the fairway woods and the 3 through 6 irons, and 4 to 6 yards for the hybrid and the 7 through 9 irons. Roll is a rough estimate based on carry and descent angle, assuming a normal fairway.
 </Note>
 
 <Visibility for="agents">
@@ -52,8 +78,8 @@ These are the simulated flights for three of the [default club profiles](/api-re
 
 ## What isn't modeled yet
 
-- Wind, temperature, and altitude in the simulation. The [plays-like](/concepts/plays-like) calculation covers them separately.
-- Start direction. The ball starts on the target line and curves from spin axis alone.
+- Wind that changes with height. The simulation uses the same wind speed and direction at every height.
+- Start direction. The ball starts on the target line and moves sideways only from spin axis and crosswind.
 - Ground conditions. Roll assumes a normal fairway.
 
 Try it with your own numbers using [`POST /v1/shots/simulate`](/api-reference/shots/simulate-a-shot) or the `simulate_shot` [MCP tool](/mcp/tools#simulate_shot).

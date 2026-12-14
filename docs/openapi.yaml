@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Looper API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
     Simulate ball flight, calculate plays-like distances, and turn launch
     monitor sessions into your real club distances.
@@ -31,8 +31,9 @@ paths:
       summary: Simulate a shot
       description: >-
         Simulate a shot's flight from launch monitor numbers and return carry,
-        roll, apex, descent angle, and curve. Conditions are standard: 70°F at
-        sea level with no wind.
+        roll, apex, descent angle, and curve. Pass `conditions` to simulate
+        the shot in wind, heat or cold, or at altitude. Without it, conditions
+        are standard: 70°F at sea level with no wind.
       operationId: simulateShot
       requestBody:
         required: true
@@ -334,6 +335,41 @@ components:
             Spin axis tilt, in degrees, between -45 and 45. Positive curves the
             ball right. Defaults to 0.
           example: -3
+        conditions:
+          $ref: "#/components/schemas/Conditions"
+    Conditions:
+      type: object
+      description: >-
+        Weather and altitude for the shot. Omit it, or any field, for the
+        standard value: 70°F at sea level with no wind.
+      properties:
+        wind_mph:
+          type: number
+          minimum: 0
+          maximum: 60
+          description: Wind speed, in mph. Defaults to 0.
+          example: 10
+        wind_from_deg:
+          type: number
+          minimum: 0
+          maximum: 360
+          description: >-
+            Direction the wind blows from, in degrees relative to the target
+            line: `0` is a headwind, `90` is from the right, `180` is a
+            tailwind, and `270` is from the left. Defaults to 0.
+          example: 0
+        temperature_f:
+          type: number
+          minimum: -20
+          maximum: 120
+          description: Air temperature, in °F. Defaults to 70.
+          example: 70
+        altitude_ft:
+          type: number
+          minimum: -1500
+          maximum: 15000
+          description: Altitude above sea level, in feet. Defaults to 0.
+          example: 0
     FlightResult:
       type: object
       required: [carry_yd, total_yd, roll_yd, apex_ft, descent_angle_deg, flight_time_s, lateral_yd]

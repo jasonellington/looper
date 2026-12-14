@@ -1,0 +1,563 @@
+openapi: 3.1.0
+info:
+  title: Looper API
+  version: 0.1.0
+  description: >-
+    Simulate ball flight, calculate plays-like distances, and turn launch
+    monitor sessions into your real club distances.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8787
+    description: Local server started with `npm run dev:api`
+security:
+  - bearerAuth: []
+tags:
+  - name: Shots
+    description: Ball flight simulation.
+  - name: Course
+    description: On-course calculations.
+  - name: Clubs
+    description: Default club profiles.
+  - name: Sessions
+    description: Imported launch monitor sessions.
+  - name: Distances
+    description: Your carry distances, from your sessions.
+paths:
+  /v1/shots/simulate:
+    post:
+      tags: [Shots]
+      summary: Simulate a shot
+      description: >-
+        Simulate a shot's flight from launch monitor numbers and return carry,
+        roll, apex, descent angle, and curve. Conditions are standard: 70°F at
+        sea level with no wind.
+      operationId: simulateShot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateRequest"
+            example:
+              ball_speed: 165
+              launch_angle: 12.5
+              spin: 2600
+              spin_axis: -3
+      responses:
+        "200":
+          description: The simulated flight.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlightResult"
+              example:
+                carry_yd: 274.6
+                total_yd: 296.1
+                roll_yd: 21.5
+                apex_ft: 109.9
+                descent_angle_deg: 39.3
+                flight_time_s: 6.89
+                lateral_yd: -6.2
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/plays-like:
+    post:
+      tags: [Course]
+      summary: Calculate plays-like distance
+      description: >-
+        Adjust a measured distance for wind, elevation change, temperature,
+        and altitude to get the distance the shot effectively plays.
+      operationId: playsLike
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaysLikeRequest"
+            example:
+              distance_yd: 157
+              wind_mph: 10
+              wind_from_deg: 0
+              elevation_change_ft: 15
+      responses:
+        "200":
+          description: The plays-like distance and each adjustment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaysLikeResult"
+              example:
+                distance_yd: 157
+                plays_like_yd: 177.7
+                adjustments:
+                  wind_yd: 15.7
+                  elevation_yd: 5
+                  temperature_yd: 0
+                  altitude_yd: 0
+                crosswind_mph: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/clubs:
+    get:
+      tags: [Clubs]
+      summary: List clubs
+      description: >-
+        List the default club profiles, longest to shortest, with tour-average
+        launch numbers and their simulated carry and total.
+      operationId: listClubs
+      responses:
+        "200":
+          description: Every default club profile.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Club"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/clubs/{club_id}:
+    get:
+      tags: [Clubs]
+      summary: Get a club
+      description: Get one default club profile.
+      operationId: getClub
+      parameters:
+        - name: club_id
+          in: path
+          required: true
+          description: Club identifier.
+          schema:
+            $ref: "#/components/schemas/ClubId"
+      responses:
+        "200":
+          description: The club profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Club"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/sessions:
+    post:
+      tags: [Sessions]
+      summary: Import a session
+      description: >-
+        Import a range or simulator session from CSV. Shots are normalized to
+        the Open Shot Format and stored on the server.
+      operationId: importSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportSessionRequest"
+            example:
+              format: looper-csv
+              name: Saturday range
+              data: |-
+                club,ball_speed_mph,launch_angle_deg,spin_rpm,carry_yd
+                7i,112.4,17.9,6820,158
+                7i,110.8,18.6,7105,154
+      responses:
+        "201":
+          description: The imported session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    get:
+      tags: [Sessions]
+      summary: List sessions
+      description: List imported sessions, oldest first.
+      operationId: listSessions
+      responses:
+        "200":
+          description: A summary of each session.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SessionSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/sessions/{session_id}:
+    get:
+      tags: [Sessions]
+      summary: Get a session
+      description: Get one session with all of its shots.
+      operationId: getSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          description: Session identifier, such as `ses_3f9a1c2b`.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/distances:
+    get:
+      tags: [Distances]
+      summary: Get your distances
+      description: >-
+        Your average carry per club across imported sessions, with spread and
+        range. A shot without a measured carry uses its simulated carry.
+      operationId: getDistances
+      parameters:
+        - name: session_id
+          in: query
+          required: false
+          description: Limit to one session. Omit to use every session.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Distances per club, longest to shortest.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ClubDistance"
+              example:
+                data:
+                  - club: driver
+                    shots: 3
+                    carry_yd: 237.7
+                    carry_std_dev_yd: 6.9
+                    min_carry_yd: 229
+                    max_carry_yd: 246
+                  - club: 7i
+                    shots: 3
+                    carry_yd: 157.7
+                    carry_std_dev_yd: 2.9
+                    min_carry_yd: 154
+                    max_carry_yd: 161
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >-
+        The value of `LOOPER_API_KEY` on your server. When `LOOPER_API_KEY` is
+        unset, the API accepts requests without a key.
+  responses:
+    BadRequest:
+      description: The request body is invalid or the import failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: invalid_launch
+              message: ballSpeed must be between 0 and 250 mph
+    Unauthorized:
+      description: The API key is missing or wrong.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: unauthorized
+              message: "Missing or invalid API key. Send `Authorization: Bearer <key>`."
+    NotFound:
+      description: The resource does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: not_found
+              message: No club with id `12i`.
+  schemas:
+    SimulateRequest:
+      type: object
+      required: [ball_speed, launch_angle, spin]
+      properties:
+        ball_speed:
+          type: number
+          description: Ball speed off the face, in mph. Up to 250.
+          example: 165
+        launch_angle:
+          type: number
+          description: Vertical launch angle, in degrees. Between 0 and 70.
+          example: 12.5
+        spin:
+          type: number
+          description: Total spin, in rpm. Up to 15000.
+          example: 2600
+        spin_axis:
+          type: number
+          description: >-
+            Spin axis tilt, in degrees, between -45 and 45. Positive curves the
+            ball right. Defaults to 0.
+          example: -3
+    FlightResult:
+      type: object
+      required: [carry_yd, total_yd, roll_yd, apex_ft, descent_angle_deg, flight_time_s, lateral_yd]
+      properties:
+        carry_yd:
+          type: number
+          description: Downrange distance where the ball first lands, in yards.
+        total_yd:
+          type: number
+          description: Carry plus estimated roll on a normal fairway, in yards.
+        roll_yd:
+          type: number
+          description: Estimated roll after landing, in yards.
+        apex_ft:
+          type: number
+          description: Peak height, in feet.
+        descent_angle_deg:
+          type: number
+          description: Angle of descent at landing, in degrees below horizontal.
+        flight_time_s:
+          type: number
+          description: Time from impact to landing, in seconds.
+        lateral_yd:
+          type: number
+          description: Distance right (+) or left (-) of the target line at landing, in yards.
+    PlaysLikeRequest:
+      type: object
+      required: [distance_yd]
+      properties:
+        distance_yd:
+          type: number
+          description: Measured distance to the target, in yards. Up to 400.
+          example: 157
+        wind_mph:
+          type: number
+          minimum: 0
+          description: Wind speed, in mph. Defaults to 0.
+          example: 10
+        wind_from_deg:
+          type: number
+          minimum: 0
+          maximum: 360
+          description: >-
+            Where the wind comes from, relative to your target line. 0 is a
+            headwind, 90 is from your right, 180 is a tailwind, 270 is from your
+            left. Defaults to 0.
+          example: 0
+        elevation_change_ft:
+          type: number
+          description: Target height minus your height, in feet. Positive is uphill. Defaults to 0.
+          example: 15
+        temperature_f:
+          type: number
+          description: Air temperature, in °F. Defaults to 70.
+        altitude_ft:
+          type: number
+          description: Course elevation above sea level, in feet. Defaults to 0.
+    PlaysLikeResult:
+      type: object
+      required: [distance_yd, plays_like_yd, adjustments, crosswind_mph]
+      properties:
+        distance_yd:
+          type: number
+          description: The measured distance you sent.
+        plays_like_yd:
+          type: number
+          description: The distance the shot effectively plays, in yards.
+        adjustments:
+          type: object
+          description: Yards each factor adds (+) or removes (-).
+          required: [wind_yd, elevation_yd, temperature_yd, altitude_yd]
+          properties:
+            wind_yd:
+              type: number
+            elevation_yd:
+              type: number
+            temperature_yd:
+              type: number
+            altitude_yd:
+              type: number
+        crosswind_mph:
+          type: number
+          description: Crosswind component, in mph. Positive blows the ball left to right.
+    ClubId:
+      type: string
+      enum: [driver, 3w, 5w, hybrid, 3i, 4i, 5i, 6i, 7i, 8i, 9i, pw]
+    Club:
+      type: object
+      required: [id, name, loft_deg, ball_speed, launch_angle, spin, typical_carry_yd, typical_total_yd]
+      properties:
+        id:
+          $ref: "#/components/schemas/ClubId"
+        name:
+          type: string
+          example: 7 iron
+        loft_deg:
+          type: number
+          description: Typical static loft, in degrees.
+        ball_speed:
+          type: number
+          description: Tour-average ball speed, in mph.
+        launch_angle:
+          type: number
+          description: Tour-average launch angle, in degrees.
+        spin:
+          type: number
+          description: Tour-average spin, in rpm.
+        typical_carry_yd:
+          type: number
+          description: Simulated carry from the tour-average launch numbers, in yards.
+        typical_total_yd:
+          type: number
+          description: Simulated carry plus roll, in yards.
+    Shot:
+      type: object
+      description: One launch monitor shot in the Open Shot Format.
+      required: [club, ball_speed_mph, launch_angle_deg, spin_rpm]
+      properties:
+        club:
+          type: string
+          description: Club identifier, such as `7i` or `driver`.
+        ball_speed_mph:
+          type: number
+          description: Ball speed off the face, in mph.
+        launch_angle_deg:
+          type: number
+          description: Vertical launch angle, in degrees.
+        spin_rpm:
+          type: number
+          description: Total spin, in rpm.
+        spin_axis_deg:
+          type: number
+          description: Spin axis tilt, in degrees. Positive curves right.
+        carry_yd:
+          type: number
+          description: Measured carry, if the device reports it.
+        total_yd:
+          type: number
+          description: Measured total distance, if the device reports it.
+        offline_yd:
+          type: number
+          description: Right (+) or left (-) of the target line, in yards.
+        timestamp:
+          type: string
+          format: date-time
+          description: When the shot was hit, in ISO 8601 with a UTC offset.
+    ImportSessionRequest:
+      type: object
+      required: [format, data]
+      properties:
+        format:
+          type: string
+          enum: [looper-csv]
+          description: The format of `data`.
+        data:
+          type: string
+          description: The file contents.
+        name:
+          type: string
+          description: A label for the session, such as `Saturday range`.
+    Session:
+      type: object
+      required: [id, source, imported_at, shots]
+      properties:
+        id:
+          type: string
+          example: ses_3f9a1c2b
+        name:
+          type: string
+        source:
+          type: string
+          description: The importer that produced the session.
+          example: looper-csv
+        imported_at:
+          type: string
+          format: date-time
+        shots:
+          type: array
+          items:
+            $ref: "#/components/schemas/Shot"
+    SessionSummary:
+      type: object
+      required: [id, name, source, imported_at, shot_count]
+      properties:
+        id:
+          type: string
+        name:
+          type: [string, "null"]
+        source:
+          type: string
+        imported_at:
+          type: string
+          format: date-time
+        shot_count:
+          type: integer
+    ClubDistance:
+      type: object
+      required: [club, shots, carry_yd, carry_std_dev_yd, min_carry_yd, max_carry_yd]
+      properties:
+        club:
+          type: string
+        shots:
+          type: integer
+          description: Number of shots with this club.
+        carry_yd:
+          type: number
+          description: Average carry, in yards.
+        carry_std_dev_yd:
+          type: number
+          description: Standard deviation of carry, in yards. Lower is more consistent.
+        min_carry_yd:
+          type: number
+        max_carry_yd:
+          type: number
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, invalid_launch, import_failed, unauthorized, not_found]
+            message:
+              type: string

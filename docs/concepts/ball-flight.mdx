@@ -1,0 +1,112 @@
+---
+title: "Ball flight"
+description: "How Looper simulates a shot from ball speed, launch angle, and spin."
+keywords: ["ball flight", "physics", "carry", "spin", "drag", "magnus"]
+icon: "chart-spline"
+---
+
+Looper computes a shot's flight from four launch monitor numbers. It steps the ball forward 1,000 times per second and applies three forces each step: gravity, drag, and lift from spin.
+
+## Inputs
+
+| Input | What it does |
+|---|---|
+| Ball speed (mph) | Sets how far the ball can go. It's the biggest factor in distance. |
+| Launch angle (degrees) | Trades height for run. Too low and the ball doesn't carry. Too high and it balloons. |
+| Spin (rpm) | Creates lift and drag. More spin climbs higher and lands steeper. |
+| Spin axis (degrees) | Tilts the lift sideways. Positive curves right, negative curves left. |
+
+## The forces
+
+<AccordionGroup>
+  <Accordion title="Gravity" icon="arrow-down">
+    Pulls the ball down at 9.81 m/s².
+  </Accordion>
+  <Accordion title="Drag" icon="wind">
+    Slows the ball against its direction of travel. Drag grows with the square of speed and increases with spin.
+  </Accordion>
+  <Accordion title="Lift (Magnus effect)" icon="arrow-up-right">
+    Backspin pushes air down behind the ball, so the ball is pushed up. Lift grows with spin relative to speed. Tilting the spin axis turns some of that lift sideways, which is what makes a ball draw or fade.
+  </Accordion>
+</AccordionGroup>
+
+Spin decays during flight, with a 25-second time constant.
+
+## Tour-average flights
+
+These are the simulated flights for three of the [default club profiles](/api-reference/introduction), which use published tour-average launch numbers. Hover a club to see its numbers.
+
+<FlightChart />
+
+<Note>
+  The drag and lift coefficients are fitted so the driver and pitching wedge land within a yard of tour-average carry. Mid and long irons run up to 10 yards long in v0.1.0. Roll is a rough estimate based on carry and descent angle, assuming a normal fairway.
+</Note>
+
+<Visibility for="agents">
+  | Club | Ball speed (mph) | Launch (deg) | Spin (rpm) | Carry (yd) | Apex (ft) | Descent (deg) |
+  |---|---|---|---|---|---|---|
+  | Driver | 167 | 10.9 | 2686 | 275.0 | 100.6 | 37.5 |
+  | 7 iron | 120 | 16.3 | 7097 | 178.1 | 87.2 | 42.9 |
+  | Pitching wedge | 102 | 24.2 | 9304 | 136.4 | 92.0 | 49.3 |
+</Visibility>
+
+## What isn't modeled yet
+
+- Wind, temperature, and altitude in the simulation. The [plays-like](/concepts/plays-like) calculation covers them separately.
+- Start direction. The ball starts on the target line and curves from spin axis alone.
+- Ground conditions. Roll assumes a normal fairway.
+
+Try it with your own numbers using [`POST /v1/shots/simulate`](/api-reference/shots/simulate-a-shot) or the `simulate_shot` [MCP tool](/mcp/tools#simulate_shot).
+
+export const FlightChart = () => {
+  const flights = [
+    { id: "driver", label: "Driver", color: "#16a34a", carry: 275.0, apex: 100.6, descent: 37.5,
+      pts: [[0,0],[22.9,14],[43.6,27.9],[62.5,41.1],[79.9,53.5],[95.9,64.7],[110.8,74.5],[124.7,82.9],[137.7,89.7],[150,95],[161.6,98.5],[172.7,100.3],[183.3,100.4],[193.4,98.8],[203.1,95.4],[212.5,90.2],[221.6,83.4],[230.4,74.9],[239,64.6],[247.4,52.8],[255.6,39.3],[263.6,24.4],[271.5,7.9],[275,0]] },
+    { id: "7i", label: "7 iron", color: "#2563eb", carry: 178.1, apex: 87.2, descent: 42.9,
+      pts: [[0,0],[16,14.6],[30.5,28.5],[43.6,41.4],[55.7,53],[66.8,63],[77,71.4],[86.5,78.1],[95.4,83],[103.8,86],[111.7,87.2],[119.3,86.5],[126.5,84],[133.5,79.7],[140.2,73.5],[146.7,65.6],[153.1,56],[159.3,44.8],[165.4,32.1],[171.4,17.8],[177.4,2.1],[178.1,0]] },
+    { id: "pw", label: "Pitching wedge", color: "#d97706", carry: 136.4, apex: 92.0, descent: 49.3,
+      pts: [[0,0],[12.9,17.7],[24.4,33.9],[34.8,48.3],[44.2,60.8],[52.8,71.2],[60.7,79.5],[68,85.8],[74.9,89.8],[81.4,91.8],[87.5,91.7],[93.4,89.5],[99,85.3],[104.4,79.1],[109.7,71.1],[114.9,61.2],[119.9,49.7],[124.9,36.5],[129.9,21.8],[134.8,5.7],[136.4,0]] },
+  ];
+  const [active, setActive] = useState("driver");
+  const W = 600, H = 220, pad = 30, maxX = 300, maxY = 120;
+  const sx = (x) => pad + (x / maxX) * (W - pad * 2);
+  const sy = (y) => H - pad - (y / maxY) * (H - pad * 2);
+  const current = flights.find((f) => f.id === active);
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+        {flights.map((f) => (
+          <button key={f.id} type="button" onClick={() => setActive(f.id)} onMouseEnter={() => setActive(f.id)}
+            style={{ padding: "4px 10px", borderRadius: 999, font: "inherit", fontSize: 13, color: "inherit", cursor: "pointer",
+              border: `1px solid ${f.color}`, background: active === f.id ? f.color + "33" : "transparent" }}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }} role="img" aria-label="Side view of simulated ball flights">
+        <line x1={pad} y1={H - pad} x2={W - pad} y2={H - pad} stroke="rgba(127,127,127,.5)" />
+        {[0, 50, 100, 150, 200, 250, 300].map((x) => (
+          <text key={x} x={sx(x)} y={H - pad + 16} fontSize="10" textAnchor="middle" fill="currentColor" opacity="0.7">{x}</text>
+        ))}
+        {[50, 100].map((y) => (
+          <g key={y}>
+            <line x1={pad} y1={sy(y)} x2={W - pad} y2={sy(y)} stroke="rgba(127,127,127,.15)" />
+            <text x={pad - 4} y={sy(y) + 3} fontSize="10" textAnchor="end" fill="currentColor" opacity="0.7">{y}</text>
+          </g>
+        ))}
+        {flights.map((f) => (
+          <polyline key={f.id} fill="none" stroke={f.color} strokeWidth={active === f.id ? 3 : 1.5}
+            opacity={active === f.id ? 1 : 0.35} points={f.pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" ")}
+            onMouseEnter={() => setActive(f.id)} style={{ cursor: "pointer" }} />
+        ))}
+      </svg>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 14, marginTop: 4 }}>
+        <span><strong>{current.label}</strong></span>
+        <span>Carry {current.carry} yd</span>
+        <span>Apex {current.apex} ft</span>
+        <span>Descent {current.descent}°</span>
+      </div>
+      <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>Yards downrange (x) and feet high (y).</div>
+    </div>
+  );
+};

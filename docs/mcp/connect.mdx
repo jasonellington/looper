@@ -1,0 +1,95 @@
+---
+title: "Connect the MCP server"
+description: "Add Looper to Claude Desktop, Claude Code, Cursor, or another MCP client."
+keywords: ["mcp", "setup", "claude desktop", "claude code", "cursor"]
+icon: "plug"
+---
+
+import Install from "/snippets/install.mdx";
+
+## Build the server
+
+<Install />
+
+```bash
+npm run build
+```
+
+This creates `dist/mcp/server.js`. Note the absolute path to your `looper` folder; the configs below use `/path/to/looper` in its place.
+
+## Add it to your client
+
+<Tabs>
+  <Tab title="Claude Desktop">
+    Open **Settings**, then **Developer**, then **Edit Config**, and add Looper to `mcpServers`:
+
+    ```json claude_desktop_config.json
+    {
+      "mcpServers": {
+        "looper": {
+          "command": "node",
+          "args": ["/path/to/looper/dist/mcp/server.js"]
+        }
+      }
+    }
+    ```
+
+    Restart Claude Desktop.
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add looper -- node /path/to/looper/dist/mcp/server.js
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    Add Looper to `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for every project:
+
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "looper": {
+          "command": "node",
+          "args": ["/path/to/looper/dist/mcp/server.js"]
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Other clients">
+    Any MCP client that supports stdio servers works. Run:
+
+    ```bash
+    node /path/to/looper/dist/mcp/server.js
+    ```
+  </Tab>
+</Tabs>
+
+## Check it works
+
+Ask your client:
+
+```text
+List the Looper clubs and their typical carry.
+```
+
+<Check>
+  The assistant calls `list_clubs` and shows 12 clubs, from driver to pitching wedge.
+</Check>
+
+## Options
+
+<ParamField path="LOOPER_DATA_DIR" type="string" default="~/.looper">
+  Where sessions are stored. Set it in your client's `env` block to keep separate data sets, for example one per golfer.
+</ParamField>
+
+```json
+{
+  "mcpServers": {
+    "looper": {
+      "command": "node",
+      "args": ["/path/to/looper/dist/mcp/server.js"],
+      "env": { "LOOPER_DATA_DIR": "/Users/you/golf/looper-data" }
+    }
+  }
+}
+```

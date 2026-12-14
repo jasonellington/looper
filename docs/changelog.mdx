@@ -1,0 +1,29 @@
+---
+title: "Changelog"
+description: "New features, changes, and fixes in each Looper release."
+keywords: ["changelog", "releases", "release notes", "what's new"]
+icon: "list-checks"
+rss: true
+---
+
+<Update label="December 14, 2026" description="v0.1.0" tags={["Release", "API", "MCP", "Library"]}>
+  ## First release
+
+  Looper's first release includes the core golf math, a REST API, and an MCP server that share it.
+
+  **Ball flight**
+  - `simulateFlight` predicts carry, roll, apex, descent angle, flight time, and curve from ball speed, launch angle, spin, and spin axis. See [Ball flight](/concepts/ball-flight).
+  - 12 default club profiles, driver to pitching wedge, based on tour-average launch data.
+
+  **On the course**
+  - Plays-like distance adjusts for wind, elevation change, temperature, and altitude, and reports crosswind. See [Plays-like distance](/concepts/plays-like).
+
+  **Your data**
+  - The [Open Shot Format](/concepts/open-shot-format) is one normalized shape for launch monitor shots.
+  - Import sessions in Looper CSV. Sessions are stored in `~/.looper`, shared by the API and the MCP server.
+  - Your carry per club, with consistency and range, from every imported shot.
+
+  **Interfaces**
+  - REST API with optional bearer auth. See the [API reference](/api-reference/introduction).
+  - MCP server with 6 tools: `simulate_shot`, `plays_like`, `list_clubs`, `import_session`, `list_sessions`, and `get_my_distances`. See [Connect the MCP server](/mcp/connect).
+</Update>

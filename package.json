@@ -1,0 +1,47 @@
+{
+  "name": "looper-golf",
+  "version": "0.1.0",
+  "description": "An open-source AI caddie: launch monitor data in, smarter club decisions out. Library, REST API, and MCP server.",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "looper-mcp": "dist/mcp/server.js",
+    "looper-api": "dist/api/server.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev:api": "tsx watch src/api/server.ts",
+    "start:api": "node dist/api/server.js",
+    "mcp": "tsx src/mcp/server.ts",
+    "docs": "cd docs && mint dev"
+  },
+  "keywords": [
+    "golf",
+    "launch-monitor",
+    "mcp",
+    "caddie",
+    "ball-flight"
+  ],
+  "dependencies": {
+    "@hono/node-server": "^2.1.12",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "hono": "^5.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules
+dist
+.looper
+.DS_Store

@@ -1,0 +1,46 @@
+---
+title: "AI caddie"
+description: "Use Looper from Claude, Cursor, or any MCP client to answer golf questions with your own numbers."
+keywords: ["mcp", "ai caddie", "claude", "agent", "model context protocol"]
+icon: "bot"
+---
+
+The Looper MCP server gives an AI assistant tools for golf math and access to your sessions. Instead of answering from tour averages or guesses, the assistant answers from what you actually hit.
+
+## What you can ask
+
+<Columns cols={2}>
+  <Card title="What should I hit?" icon="flag">
+    "157 to the pin, 10 mph into the wind, 15 feet uphill. What club?"
+  </Card>
+  <Card title="How far do I really hit it?" icon="ruler">
+    "What's my average 7 iron carry from my last session?"
+  </Card>
+  <Card title="What would this do?" icon="chart-spline">
+    "Simulate 150 mph ball speed, 14 degrees launch, 3,200 rpm."
+  </Card>
+  <Card title="Load my data" icon="upload">
+    "Import ~/Downloads/range.csv as Saturday range."
+  </Card>
+</Columns>
+
+## How it works
+
+The server runs on your computer and talks to your MCP client over stdio. Your sessions stay in `~/.looper` on your machine.
+
+```mermaid
+sequenceDiagram
+    participant You
+    participant Client as MCP client
+    participant Looper as Looper MCP server
+    You->>Client: 157 out, 10 into, uphill. What club?
+    Client->>Looper: plays_like(157, wind 10 from 0°, +15 ft)
+    Looper-->>Client: plays like 177.7 yd
+    Client->>Looper: get_my_distances()
+    Looper-->>Client: 6i 178 yd, 7i 158 yd, ...
+    Client-->>You: Hit your 6 iron. It plays about 178.
+```
+
+<Card title="Connect the server" icon="plug" href="/mcp/connect" horizontal>
+  Set it up in Claude Desktop, Claude Code, or Cursor.
+</Card>

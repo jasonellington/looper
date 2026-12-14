@@ -1,0 +1,57 @@
+---
+title: "Authentication"
+description: "Require an API key for every request to the Looper API."
+keywords: ["api key", "bearer token", "auth"]
+icon: "lock"
+---
+
+The API is open by default so you can try it locally. Set `LOOPER_API_KEY` before you expose it on a network.
+
+```bash
+LOOPER_API_KEY=lp_your_secret_key npm run dev:api
+```
+
+When `LOOPER_API_KEY` is set, every `/v1` route requires the key as a bearer token. `/health` stays open.
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer` followed by the value of `LOOPER_API_KEY`.
+</ParamField>
+
+<CodeGroup>
+
+```bash cURL
+curl http://localhost:8787/v1/clubs \
+  -H "Authorization: Bearer lp_your_secret_key"
+```
+
+```javascript JavaScript
+const res = await fetch("http://localhost:8787/v1/clubs", {
+  headers: { Authorization: "Bearer lp_your_secret_key" },
+});
+```
+
+```python Python
+import requests
+
+res = requests.get(
+    "http://localhost:8787/v1/clubs",
+    headers={"Authorization": "Bearer lp_your_secret_key"},
+)
+```
+
+</CodeGroup>
+
+A missing or wrong key returns `401`:
+
+```json
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Missing or invalid API key. Send `Authorization: Bearer <key>`."
+  }
+}
+```
+
+<Warning>
+  The MCP server runs locally over stdio and doesn't use the API key. Anyone who can run it on your machine can read your sessions.
+</Warning>

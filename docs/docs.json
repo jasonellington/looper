@@ -1,0 +1,202 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Looper",
+  "description": "An open-source AI caddie. Turn launch monitor data into club decisions with a TypeScript library, a REST API, and an MCP server.",
+  "colors": {
+    "primary": "#16A34A",
+    "light": "#4ADE80",
+    "dark": "#15803D"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "banner": {
+    "content": "Looper v0.1.0 is out: shot simulation, plays-like distances, and an MCP server. [See what's new](/changelog)",
+    "dismissible": true
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Changelog",
+        "href": "/changelog"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/jasonellington/looper"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Get started",
+      "href": "/quickstart"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "quickstart",
+              "authentication",
+              "errors"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/ball-flight",
+              "concepts/plays-like",
+              "concepts/open-shot-format"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/import-a-session",
+              "guides/know-your-distances"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/overview",
+              "contributing/add-an-importer"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "AI caddie",
+        "icon": "bot",
+        "groups": [
+          {
+            "group": "MCP server",
+            "pages": [
+              "mcp/overview",
+              "mcp/connect",
+              "mcp/tools",
+              "mcp/example-prompts"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "icon": "square-terminal",
+        "openapi": "openapi.yaml",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Shots",
+            "pages": [
+              "POST /v1/shots/simulate"
+            ]
+          },
+          {
+            "group": "Course",
+            "pages": [
+              "POST /v1/plays-like"
+            ]
+          },
+          {
+            "group": "Clubs",
+            "pages": [
+              "GET /v1/clubs",
+              "GET /v1/clubs/{club_id}"
+            ]
+          },
+          {
+            "group": "Sessions",
+            "pages": [
+              "POST /v1/sessions",
+              "GET /v1/sessions",
+              "GET /v1/sessions/{session_id}"
+            ]
+          },
+          {
+            "group": "Distances",
+            "pages": [
+              "GET /v1/distances"
+            ]
+          },
+          {
+            "group": "Data models",
+            "pages": [
+              "api-reference/models/shot",
+              "api-reference/models/session"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Changelog",
+        "icon": "list-checks",
+        "pages": [
+          "changelog"
+        ]
+      }
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "interactive"
+    },
+    "examples": {
+      "languages": [
+        "bash",
+        "javascript",
+        "python"
+      ],
+      "defaults": "all",
+      "prefill": true
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
+  },
+  "search": {
+    "prompt": "Search ball flight, clubs, MCP tools, or the API"
+  },
+  "redirects": [
+    {
+      "source": "/getting-started",
+      "destination": "/quickstart"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/mcp/overview"
+    }
+  ],
+  "seo": {
+    "metatags": {
+      "og:site_name": "Looper"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/jasonellington/looper"
+    }
+  }
+}

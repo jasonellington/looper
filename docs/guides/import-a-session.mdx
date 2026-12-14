@@ -1,0 +1,87 @@
+---
+title: "Import a session"
+description: "Bring a range or simulator session into Looper from a CSV file."
+keywords: ["import", "csv", "session", "range"]
+icon: "upload"
+---
+
+Looper v0.1.0 imports [Looper CSV](/concepts/open-shot-format#looper-csv). If your launch monitor exports a different layout, rename its columns to the Open Shot Format names first.
+
+## Prepare the file
+
+<Steps>
+  <Step title="Export your session">
+    Export the session from your launch monitor's app as CSV.
+  </Step>
+  <Step title="Map the columns">
+    Rename the columns to Open Shot Format names. You need at least these four:
+
+    | Open Shot Format column | Typical export column |
+    |---|---|
+    | `club` | Club, Club Type |
+    | `ball_speed_mph` | Ball Speed |
+    | `launch_angle_deg` | Launch Angle, Launch V |
+    | `spin_rpm` | Spin Rate, Total Spin |
+
+    Add `carry_yd` if your device measures carry. Looper uses measured carry when it's there.
+  </Step>
+  <Step title="Convert units if needed">
+    Speeds must be in mph and distances in yards. Convert m/s to mph by multiplying by 2.237, and meters to yards by multiplying by 1.094.
+  </Step>
+</Steps>
+
+## Import it
+
+<Tabs>
+  <Tab title="AI caddie">
+    Ask your MCP client:
+
+    ```text
+    Import ~/Downloads/saturday-range.csv as "Saturday range"
+    ```
+
+    The `import_session` tool reads the file and replies with the new session's id and shot count.
+  </Tab>
+  <Tab title="API">
+    ```bash
+    jq -n --rawfile data saturday-range.csv \
+      '{format: "looper-csv", name: "Saturday range", data: $data}' \
+      | curl -X POST http://localhost:8787/v1/sessions \
+          -H "Content-Type: application/json" -d @-
+    ```
+  </Tab>
+  <Tab title="Library">
+    ```typescript
+    import { readFileSync } from "node:fs";
+    import { importSession, SessionStore } from "looper-golf";
+
+    const csv = readFileSync("saturday-range.csv", "utf8");
+    const session = new SessionStore().add(importSession("looper-csv", csv, "Saturday range"));
+    console.log(`${session.id}: ${session.shots.length} shots`);
+    ```
+  </Tab>
+</Tabs>
+
+## Where sessions are stored
+
+Sessions are saved to `sessions.json` in `LOOPER_DATA_DIR`, which defaults to `~/.looper`. The API and the MCP server read the same file, so a session imported one way shows up in the other.
+
+<Tree>
+  <Tree.Folder name="~/.looper" defaultOpen>
+    <Tree.File name="sessions.json" />
+  </Tree.Folder>
+</Tree>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Missing required columns">
+    The header row doesn't include one of `club`, `ball_speed_mph`, `launch_angle_deg`, or `spin_rpm`. Header names are case-insensitive but must otherwise match exactly.
+  </Accordion>
+  <Accordion title="Row 5: ball_speed_mph Too small">
+    A value failed validation. Check that row for a blank or zero required value, or text in a number column.
+  </Accordion>
+  <Accordion title="Timestamps rejected">
+    Timestamps need a UTC offset, such as `2026-12-13T16:02:11-08:00` or `2026-12-14T00:02:11Z`.
+  </Accordion>
+</AccordionGroup>

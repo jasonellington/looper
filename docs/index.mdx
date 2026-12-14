@@ -1,0 +1,55 @@
+---
+title: "Introduction"
+description: "Looper is an open-source AI caddie. It turns your launch monitor data into club decisions you can trust."
+keywords: ["golf", "launch monitor", "caddie", "mcp", "ball flight"]
+icon: "flag"
+---
+
+Every launch monitor exports data in its own format, and most golfers never do anything with it beyond the session screen. Looper reads that data, normalizes it, and answers the questions you actually have on the course: how far you really hit each club, how far a shot plays today, and what to hit.
+
+You can use Looper three ways:
+
+<Columns cols={3}>
+  <Card title="Ask an AI caddie" icon="bot" href="/mcp/overview">
+    Connect the MCP server to Claude, Cursor, or any MCP client and ask in plain language.
+  </Card>
+  <Card title="Call the API" icon="square-terminal" href="/api-reference/introduction">
+    Run the REST API and call it from your app, sim, or scorecard.
+  </Card>
+  <Card title="Use the library" icon="code" href="/quickstart#use-the-library">
+    Import the TypeScript functions directly into your own project.
+  </Card>
+</Columns>
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    A[Launch monitor CSV] --> B[Importers]
+    B --> C[(Sessions<br/>Open Shot Format)]
+    C --> D[Core<br/>flight, plays-like, distances]
+    D --> E[REST API]
+    D --> F[MCP server]
+    F --> G[Claude, Cursor,<br/>any MCP client]
+    E --> H[Your app or sim]
+```
+
+- **Importers** turn a device's export into the [Open Shot Format](/concepts/open-shot-format).
+- **Core** does the golf math: [ball flight](/concepts/ball-flight), [plays-like distance](/concepts/plays-like), and your per-club distances.
+- **The API and the MCP server** expose the same core to apps and to AI agents.
+
+## What's in v0.1.0
+
+| Capability | Library | API | MCP |
+|---|---|---|---|
+| Simulate a shot from launch data | `simulateFlight` | `POST /v1/shots/simulate` | `simulate_shot` |
+| Plays-like distance | `playsLike` | `POST /v1/plays-like` | `plays_like` |
+| Default club profiles | `CLUBS` | `GET /v1/clubs` | `list_clubs` |
+| Import a session | `importSession` | `POST /v1/sessions` | `import_session` |
+| Your distances per club | `distancesByClub` | `GET /v1/distances` | `get_my_distances` |
+
+See the [changelog](/changelog) for release history.
+
+<Card title="Get started" icon="rocket" href="/quickstart" horizontal>
+  Install Looper and simulate your first shot in a few minutes.
+</Card>

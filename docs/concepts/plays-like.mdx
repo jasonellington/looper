@@ -1,0 +1,87 @@
+---
+title: "Plays-like distance"
+description: "How Looper adjusts a measured distance for wind, slope, temperature, and altitude."
+keywords: ["plays like", "wind", "elevation", "slope", "altitude", "temperature"]
+icon: "wind"
+---
+
+A 157-yard shot into a 10 mph wind, 15 feet uphill, doesn't play 157 yards. Plays-like distance is the yardage you should actually swing for. Looper adds or subtracts yards for each condition and then adds them up.
+
+## The adjustments
+
+| Condition | Rule | Example at 150 yd |
+|---|---|---|
+| Headwind | +1% of distance per mph | 10 mph into: +15 yd |
+| Tailwind | −0.5% of distance per mph | 10 mph behind: −7.5 yd |
+| Elevation | +1 yd per 3 ft uphill, −1 yd per 3 ft downhill | 15 ft up: +5 yd |
+| Temperature | +0.1% of distance per °F below 70°F | 40°F: +4.5 yd |
+| Altitude | −2% of distance per 1,000 ft above sea level | 5,000 ft: −15 yd |
+
+Wind is split into a head or tail component and a crosswind component. Only the head or tail component changes distance. The crosswind is returned so you can aim for it.
+
+These are rules of thumb that caddies and slope rangefinders use. They're simple on purpose: you can check them in your head.
+
+## Try it
+
+<PlaysLikeCalculator />
+
+## Wind direction
+
+`wind_from_deg` is where the wind comes **from**, relative to your target line:
+
+| Value | Meaning |
+|---|---|
+| `0` | Straight into your face (headwind) |
+| `90` | From your right, blowing the ball left |
+| `180` | Straight behind you (tailwind) |
+| `270` | From your left, blowing the ball right |
+
+Use it with [`POST /v1/plays-like`](/api-reference/course/calculate-plays-like-distance) or the `plays_like` [MCP tool](/mcp/tools#plays_like).
+
+export const PlaysLikeCalculator = () => {
+  const [distance, setDistance] = useState(157);
+  const [wind, setWind] = useState(10);
+  const [from, setFrom] = useState(0);
+  const [elevation, setElevation] = useState(15);
+  const [temp, setTemp] = useState(70);
+  const [altitude, setAltitude] = useState(0);
+  const rad = (from * Math.PI) / 180;
+  const head = wind * Math.cos(rad);
+  const cross = -wind * Math.sin(rad);
+  const windYd = head >= 0 ? distance * 0.01 * head : distance * 0.005 * head;
+  const elevYd = elevation / 3;
+  const tempYd = distance * 0.001 * (70 - temp);
+  const altYd = -distance * 0.00002 * altitude;
+  const total = distance + windYd + elevYd + tempYd + altYd;
+  const r = (n) => (Math.round(n * 10) / 10).toFixed(1);
+  const sign = (n) => (n > 0 ? "+" : "") + r(n);
+  const slider = (label, value, set, min, max, step, unit) => (
+    <label style={{ display: "grid", gap: 4, fontSize: 14, minWidth: 0 }}>
+      <span>{label}: <strong>{value}{unit}</strong></span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} />
+    </label>
+  );
+  return (
+    <div className="not-prose" style={{ border: "1px solid rgba(127,127,127,.25)", borderRadius: 12, padding: 16, display: "grid", gap: 14 }}>
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+        {slider("Distance", distance, setDistance, 50, 250, 1, " yd")}
+        {slider("Wind", wind, setWind, 0, 30, 1, " mph")}
+        {slider("Wind from", from, setFrom, 0, 345, 15, "°")}
+        {slider("Elevation change", elevation, setElevation, -60, 60, 3, " ft")}
+        {slider("Temperature", temp, setTemp, 30, 100, 5, "°F")}
+        {slider("Altitude", altitude, setAltitude, 0, 8000, 250, " ft")}
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 12 }}>
+        <span style={{ fontSize: 32, fontWeight: 700, color: "#16a34a" }}>{r(total)} yd</span>
+        <span style={{ opacity: 0.75 }}>plays like, from {distance} yd</span>
+      </div>
+      <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", fontSize: 13 }}>
+        <span>Wind {sign(windYd)} yd</span>
+        <span>Elevation {sign(elevYd)} yd</span>
+        <span>Temperature {sign(tempYd)} yd</span>
+        <span>Altitude {sign(altYd)} yd</span>
+        <span>Crosswind {r(Math.abs(cross))} mph {cross > 0.05 ? "left to right" : cross < -0.05 ? "right to left" : ""}</span>
+      </div>
+    </div>
+  );
+};

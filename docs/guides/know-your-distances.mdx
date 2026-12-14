@@ -1,0 +1,46 @@
+---
+title: "Know your distances"
+description: "Turn imported sessions into reliable carry numbers for every club in your bag."
+keywords: ["distances", "carry", "gapping", "dispersion", "yardages"]
+icon: "ruler"
+---
+
+Most golfers overestimate their carry because they remember their best shots. Looper averages every shot instead, and shows how consistent each club is.
+
+## Get your numbers
+
+```bash
+curl http://localhost:8787/v1/distances
+```
+
+```json
+{
+  "data": [
+    { "club": "driver", "shots": 3, "carry_yd": 237.7, "carry_std_dev_yd": 6.9, "min_carry_yd": 229, "max_carry_yd": 246 },
+    { "club": "7i", "shots": 3, "carry_yd": 157.7, "carry_std_dev_yd": 2.9, "min_carry_yd": 154, "max_carry_yd": 161 },
+    { "club": "pw", "shots": 2, "carry_yd": 124, "carry_std_dev_yd": 1.8, "min_carry_yd": 122.2, "max_carry_yd": 125.8 }
+  ]
+}
+```
+
+Clubs are listed longest to shortest. Pass `session_id` to look at one session only.
+
+## Read the results
+
+| Field | What to do with it |
+|---|---|
+| `carry_yd` | Your stock number for the club. Plan around carry, not total. |
+| `carry_std_dev_yd` | Consistency. About two thirds of your shots land within this many yards of your average. |
+| `min_carry_yd` and `max_carry_yd` | Your full range, including mishits. |
+
+<Tip>
+  Hit at least 10 shots per club before trusting the average. The sample session's 2 to 3 shots per club are only there to show the shape of the data.
+</Tip>
+
+## Measured or simulated carry
+
+When a shot has `carry_yd`, Looper uses it as measured. When it doesn't, Looper simulates the carry from the shot's launch data with the [ball flight model](/concepts/ball-flight). In the sample session the wedge shots have no carry, so their distances are simulated.
+
+## Combine with plays-like
+
+Your distances answer "how far do I hit it?" [Plays-like distance](/concepts/plays-like) answers "how far is this shot really?" Put them together to choose a club. Or let an [AI caddie](/mcp/example-prompts) do it for you.

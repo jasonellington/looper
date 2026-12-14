@@ -1,0 +1,97 @@
+---
+title: "Quickstart"
+description: "Install Looper, run the API, and import your first session."
+keywords: ["install", "setup", "getting started"]
+icon: "rocket"
+---
+
+import Install from "/snippets/install.mdx";
+
+<Steps>
+  <Step title="Install">
+    <Install />
+  </Step>
+  <Step title="Start the API">
+    ```bash
+    npm run dev:api
+    ```
+
+    The API listens on `http://localhost:8787`. Set `PORT` to change it.
+
+    <Check>
+      `curl http://localhost:8787/health` returns `{"status":"ok","version":"0.1.0"}`.
+    </Check>
+  </Step>
+  <Step title="Simulate a shot">
+    ```bash
+    curl -X POST http://localhost:8787/v1/shots/simulate \
+      -H "Content-Type: application/json" \
+      -d '{"ball_speed": 165, "launch_angle": 12.5, "spin": 2600}'
+    ```
+
+    ```json Response
+    {
+      "carry_yd": 274.8,
+      "total_yd": 296.2,
+      "roll_yd": 21.4,
+      "apex_ft": 110.1,
+      "descent_angle_deg": 39.3,
+      "flight_time_s": 6.9,
+      "lateral_yd": 0
+    }
+    ```
+  </Step>
+  <Step title="Import a session">
+    The repository includes a sample range session in `examples/range-session.csv`.
+
+    ```bash
+    jq -n --rawfile data examples/range-session.csv \
+      '{format: "looper-csv", name: "Sample range", data: $data}' \
+      | curl -X POST http://localhost:8787/v1/sessions \
+          -H "Content-Type: application/json" -d @-
+    ```
+
+    Then get your distances per club:
+
+    ```bash
+    curl http://localhost:8787/v1/distances
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Rather ask than curl? [Connect the MCP server](/mcp/connect) and ask Claude "How far do I hit my 7 iron?"
+</Tip>
+
+## Use the library
+
+Import the core functions directly:
+
+<CodeGroup>
+
+```typescript simulate.ts
+import { simulateFlight } from "looper-golf";
+
+const shot = simulateFlight({ ballSpeed: 120, launchAngle: 16.3, spin: 7097 });
+console.log(`${shot.carryYd} yd carry, ${shot.apexFt} ft apex`);
+```
+
+```typescript plays-like.ts
+import { playsLike } from "looper-golf";
+
+const result = playsLike({ distanceYd: 157, windMph: 10, windFromDeg: 0, elevationChangeFt: 15 });
+console.log(`Plays like ${result.playsLikeYd} yd`);
+```
+
+</CodeGroup>
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Connect to Claude" icon="bot" href="/mcp/connect">
+    Use Looper as an AI caddie.
+  </Card>
+  <Card title="Secure the API" icon="lock" href="/authentication">
+    Require an API key before you expose the server.
+  </Card>
+</Columns>

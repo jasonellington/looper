@@ -1,0 +1,38 @@
+---
+title: "Errors"
+description: "Error codes the Looper API returns and how to fix them."
+keywords: ["errors", "status codes", "troubleshooting"]
+icon: "triangle-alert"
+---
+
+Every error has the same shape:
+
+```json
+{
+  "error": {
+    "code": "invalid_launch",
+    "message": "ballSpeed must be between 0 and 250 mph"
+  }
+}
+```
+
+| Status | Code | Cause |
+|---|---|---|
+| `400` | `invalid_request` | The body is missing a required field or a field has the wrong type. |
+| `400` | `invalid_launch` | Launch data is out of range. See the limits below. |
+| `400` | `import_failed` | The CSV couldn't be parsed. The message names the row and column. |
+| `401` | `unauthorized` | `LOOPER_API_KEY` is set and the request has no key or the wrong key. |
+| `404` | `not_found` | The club, session, or route doesn't exist. |
+
+## Launch data limits
+
+| Field | Allowed range |
+|---|---|
+| `ball_speed` | Above 0, up to 250 mph |
+| `launch_angle` | Above 0, below 70 degrees |
+| `spin` | 0 to 15,000 rpm |
+| `spin_axis` | -45 to 45 degrees |
+
+<Tip>
+  Most `import_failed` errors are a missing required column. A Looper CSV needs `club`, `ball_speed_mph`, `launch_angle_deg`, and `spin_rpm`.
+</Tip>

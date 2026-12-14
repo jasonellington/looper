@@ -1,0 +1,39 @@
+---
+title: "Add an importer"
+description: "Teach Looper to read a new launch monitor's export format."
+keywords: ["importer", "launch monitor", "csv", "contributing"]
+icon: "plug"
+---
+
+An importer turns one device's export into a list of [Open Shot Format](/concepts/open-shot-format) shots. Once it exists, the API, the MCP server, and every distance calculation work with that device automatically.
+
+<Steps>
+  <Step title="Add a sample export">
+    Put a short, real export from the device in `examples/`, such as `examples/my-device-session.csv`. Remove anything personal.
+  </Step>
+  <Step title="Write the parser">
+    Create `src/importers/myDevice.ts` and export a function that takes the file text and returns `Shot[]`:
+
+    ```typescript src/importers/myDevice.ts
+    import { ShotSchema, type Shot } from "../shots/schema.js";
+
+    export function parseMyDevice(text: string): Shot[] {
+      // Map each row's columns to Open Shot Format fields, converting units.
+      // Validate each shot with ShotSchema.parse so bad rows fail loudly.
+    }
+    ```
+  </Step>
+  <Step title="Register the format">
+    Add the format id to `IMPORT_FORMATS` in `src/importers/index.ts` and route to your parser in `importSession`.
+  </Step>
+  <Step title="Test it">
+    Add a test in `test/` that imports your sample and checks a few known values.
+  </Step>
+  <Step title="Document it">
+    Add the format to the `format` enum in `docs/openapi.yaml`, list it in [Import a session](/guides/import-a-session), and add a changelog entry.
+  </Step>
+</Steps>
+
+<Note>
+  Use the `source` value to record the device, such as `garmin-r10`. Keep the format id and the `source` value the same.
+</Note>

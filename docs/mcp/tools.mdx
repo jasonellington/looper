@@ -1,0 +1,98 @@
+---
+title: "Tools reference"
+description: "Every tool the Looper MCP server exposes, with inputs and outputs."
+keywords: ["mcp tools", "reference", "simulate_shot", "plays_like", "get_my_distances"]
+icon: "wrench"
+---
+
+All tool results are JSON text with snake_case field names, matching the [REST API](/api-reference/introduction).
+
+| Tool | Read-only | Use it to |
+|---|---|---|
+| [`simulate_shot`](#simulate_shot) | Yes | Predict a shot's flight from launch numbers |
+| [`plays_like`](#plays_like) | Yes | Adjust a distance for wind, slope, temperature, and altitude |
+| [`list_clubs`](#list_clubs) | Yes | Get tour-average club profiles |
+| [`import_session`](#import_session) | No | Load a CSV session |
+| [`list_sessions`](#list_sessions) | Yes | See imported sessions |
+| [`get_my_distances`](#get_my_distances) | Yes | Get the golfer's real carry per club |
+
+## simulate_shot
+
+Simulates a shot's flight from launch monitor numbers.
+
+<ParamField body="ball_speed" type="number" required>
+  Ball speed in mph.
+</ParamField>
+<ParamField body="launch_angle" type="number" required>
+  Launch angle in degrees.
+</ParamField>
+<ParamField body="spin" type="number" required>
+  Total spin in rpm.
+</ParamField>
+<ParamField body="spin_axis" type="number">
+  Spin axis tilt in degrees. Positive curves right.
+</ParamField>
+
+Returns `carry_yd`, `total_yd`, `roll_yd`, `apex_ft`, `descent_angle_deg`, `flight_time_s`, and `lateral_yd`. See [Ball flight](/concepts/ball-flight).
+
+## plays_like
+
+Adjusts a measured distance for conditions. Assistants should call this before recommending a club.
+
+<ParamField body="distance_yd" type="number" required>
+  Measured distance to the target in yards.
+</ParamField>
+<ParamField body="wind_mph" type="number">
+  Wind speed in mph.
+</ParamField>
+<ParamField body="wind_from_deg" type="number">
+  Where the wind comes from: `0` headwind, `90` from the right, `180` tailwind, `270` from the left.
+</ParamField>
+<ParamField body="elevation_change_ft" type="number">
+  Target height minus player height in feet. Positive is uphill.
+</ParamField>
+<ParamField body="temperature_f" type="number">
+  Air temperature in °F.
+</ParamField>
+<ParamField body="altitude_ft" type="number">
+  Course altitude above sea level in feet.
+</ParamField>
+
+Returns `plays_like_yd`, each adjustment in `adjustments`, and `crosswind_mph`. See [Plays-like distance](/concepts/plays-like).
+
+## list_clubs
+
+Returns the 12 default club profiles with tour-average `ball_speed`, `launch_angle`, `spin`, and simulated `typical_carry_yd` and `typical_total_yd`. Takes no input. Use it as a baseline when the golfer has no sessions.
+
+## import_session
+
+Imports a session from a CSV file or raw CSV text.
+
+<ParamField body="path" type="string">
+  Absolute path to a CSV file. Provide this or `csv`.
+</ParamField>
+<ParamField body="csv" type="string">
+  Raw CSV text.
+</ParamField>
+<ParamField body="format" type="string" default="looper-csv">
+  The file format. `looper-csv` is the only format in v0.1.0.
+</ParamField>
+<ParamField body="name" type="string">
+  A label for the session, such as `Tuesday range`.
+</ParamField>
+
+Returns the new session's `id`, `name`, and `shots` count.
+
+## list_sessions
+
+Returns each session's `id`, `name`, `imported_at`, and `shots` count. Takes no input.
+
+## get_my_distances
+
+Returns the golfer's carry per club, longest club first: `club`, `shots`, `carry_yd`, `carry_std_dev_yd`, `min_carry_yd`, and `max_carry_yd`. Assistants should prefer this over `list_clubs` when recommending a club.
+
+<ParamField body="session_id" type="string">
+  Limit to one session. Omit to use every session.
+</ParamField>
+
+Returns an error if no sessions have been imported.

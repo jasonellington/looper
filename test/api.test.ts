@@ -1,0 +1,40 @@
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { createApp } from "../src/api/app.js";
+import { SessionStore } from "../src/store.js";
+
+const app = createApp({ apiKey: "test_key", store: new SessionStore(mkdtempSync(join(tmpdir(), "looper-"))) });
+const auth = { Authorization: "Bearer test_key", "Content-Type": "application/json" };
+
+describe("API", () => {
+  it("requires a bearer token", async () => {
+    const res = await app.request("/v1/clubs");
+    expect(res.status).toBe(401);
+  });
+
+  it("simulates a shot", async () => {
+    const res = await app.request("/v1/shots/simulate", {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify({ ball_speed: 165, launch_angle: 12.5, spin: 2600 }),
+    });
+    expect(res.status).toBe(200);
+    expect((await res.json()).carry_yd).toBeGreaterThan(250);
+  });
+
+  it("imports a session and returns distances", async () => {
+    const data = readFileSync("examples/range-session.csv", "utf8");
+    const created = await app.request("/v1/sessions", { method: "POST", headers: auth, body: JSON.stringify({ format: "looper-csv", data }) });
+    expect(created.status).toBe(201);
+    const res = await app.request("/v1/distances", { headers: auth });
+    const body = await res.json();
+    expect(body.data[0].club).toBe("driver");
+  });
+
+  it("404s an unknown club", async () => {
+    const res = await app.request("/v1/clubs/12i", { headers: auth });
+    expect(res.status).toBe(404);
+  });
+});

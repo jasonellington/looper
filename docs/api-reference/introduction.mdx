@@ -1,0 +1,44 @@
+---
+title: "API overview"
+description: "Base URL, authentication, and conventions for the Looper REST API."
+keywords: ["api", "rest", "base url", "conventions"]
+icon: "square-terminal"
+---
+
+The Looper API is a small JSON API that you run yourself. It exposes the same core as the [MCP server](/mcp/overview).
+
+## Base URL
+
+```text
+http://localhost:8787
+```
+
+Start it with `npm run dev:api`. Set `PORT` to change the port. If you deploy it, use your deployment's URL instead.
+
+## Authentication
+
+Send `Authorization: Bearer <key>` when the server has `LOOPER_API_KEY` set. See [Authentication](/authentication).
+
+## Conventions
+
+- Request and response bodies are JSON with snake_case fields.
+- Field names in responses carry their units: `_yd` for yards, `_ft` for feet, `_mph`, `_deg`, `_s` for seconds.
+- Lists are wrapped in a `data` array.
+- Errors use one shape with a `code` and a `message`. See [Errors](/errors).
+
+## Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `POST /v1/shots/simulate` | Simulate a shot from launch data |
+| `POST /v1/plays-like` | Adjust a distance for conditions |
+| `GET /v1/clubs` | List default club profiles |
+| `GET /v1/clubs/{club_id}` | Get one club profile |
+| `POST /v1/sessions` | Import a session |
+| `GET /v1/sessions` | List sessions |
+| `GET /v1/sessions/{session_id}` | Get a session with its shots |
+| `GET /v1/distances` | Your carry per club |
+
+<Note>
+  The interactive playground on each endpoint page sends requests to `http://localhost:8787`, so it only works while the API runs on your machine.
+</Note>

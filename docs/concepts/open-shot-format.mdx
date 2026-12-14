@@ -1,0 +1,71 @@
+---
+title: "Open Shot Format"
+description: "One normalized shape for a launch monitor shot, whatever device recorded it."
+keywords: ["shot format", "schema", "csv", "launch monitor", "data"]
+icon: "file-spreadsheet"
+---
+
+Every launch monitor exports shots in its own layout, with its own column names and units. The Open Shot Format is one shape that all of them convert to. Field names carry their units, so a file reads the same no matter where it came from.
+
+## Shot fields
+
+<ResponseField name="club" type="string" required>
+  Club identifier, such as `driver`, `7i`, or `pw`. Lowercased on import.
+</ResponseField>
+<ResponseField name="ball_speed_mph" type="number" required>
+  Ball speed off the face, in mph.
+</ResponseField>
+<ResponseField name="launch_angle_deg" type="number" required>
+  Vertical launch angle, in degrees.
+</ResponseField>
+<ResponseField name="spin_rpm" type="number" required>
+  Total spin, in rpm.
+</ResponseField>
+<ResponseField name="spin_axis_deg" type="number">
+  Spin axis tilt, in degrees. Positive curves right.
+</ResponseField>
+<ResponseField name="carry_yd" type="number">
+  Measured carry, if the device reports it. When it's missing, Looper simulates carry from the launch data.
+</ResponseField>
+<ResponseField name="total_yd" type="number">
+  Measured total distance, if the device reports it.
+</ResponseField>
+<ResponseField name="offline_yd" type="number">
+  Right (+) or left (-) of the target line, in yards.
+</ResponseField>
+<ResponseField name="timestamp" type="string">
+  When the shot was hit, in ISO 8601 with a UTC offset, such as `2026-12-13T16:02:11-08:00`.
+</ResponseField>
+
+## Sessions
+
+Shots are grouped into sessions: one range visit, one sim round, one fitting.
+
+```json
+{
+  "id": "ses_3f9a1c2b",
+  "name": "Saturday range",
+  "source": "looper-csv",
+  "imported_at": "2026-12-13T16:30:00.000Z",
+  "shots": [
+    { "club": "7i", "ball_speed_mph": 112.4, "launch_angle_deg": 17.9, "spin_rpm": 6820, "carry_yd": 158 }
+  ]
+}
+```
+
+`source` names the importer that produced the session.
+
+## Looper CSV
+
+Looper CSV is the Open Shot Format as a CSV file: a header row of field names, then one shot per row. Columns can be in any order, and only the four required fields must be present. Lines that start with `#` are comments.
+
+```csv examples/range-session.csv
+club,ball_speed_mph,launch_angle_deg,spin_rpm,spin_axis_deg,carry_yd,offline_yd,timestamp
+driver,148.2,13.1,2950,2.5,238,6,2026-12-13T16:02:11-08:00
+7i,112.4,17.9,6820,1.2,158,3,2026-12-13T16:12:15-08:00
+pw,93.5,25.8,9020,0.4,,,2026-12-13T16:20:33-08:00
+```
+
+<Info>
+  Device-specific importers will convert each manufacturer's export to this format. Want one for your launch monitor? See [Add an importer](/contributing/add-an-importer).
+</Info>

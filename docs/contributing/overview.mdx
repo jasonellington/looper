@@ -1,0 +1,71 @@
+---
+title: "Contributing"
+description: "Set up Looper for development and send your first pull request."
+keywords: ["contributing", "development", "open source"]
+icon: "git-pull-request"
+---
+
+import Install from "/snippets/install.mdx";
+
+Looper is MIT-licensed and open to contributions. Device importers are the most useful place to start.
+
+## Set up
+
+<Install />
+
+## Project layout
+
+<Tree>
+  <Tree.Folder name="src" defaultOpen>
+    <Tree.Folder name="core" defaultOpen>
+      <Tree.File name="air.ts" />
+      <Tree.File name="flight.ts" />
+      <Tree.File name="clubs.ts" />
+      <Tree.File name="playsLike.ts" />
+      <Tree.File name="distances.ts" />
+    </Tree.Folder>
+    <Tree.Folder name="shots">
+      <Tree.File name="schema.ts" />
+    </Tree.Folder>
+    <Tree.Folder name="importers">
+      <Tree.File name="index.ts" />
+      <Tree.File name="looperCsv.ts" />
+    </Tree.Folder>
+    <Tree.Folder name="api">
+      <Tree.File name="app.ts" />
+      <Tree.File name="server.ts" />
+    </Tree.Folder>
+    <Tree.Folder name="mcp">
+      <Tree.File name="server.ts" />
+    </Tree.Folder>
+    <Tree.File name="index.ts" />
+    <Tree.File name="store.ts" />
+  </Tree.Folder>
+  <Tree.Folder name="docs">
+    <Tree.File name="docs.json" />
+    <Tree.File name="openapi.yaml" />
+  </Tree.Folder>
+  <Tree.Folder name="examples">
+    <Tree.File name="range-session.csv" />
+  </Tree.Folder>
+  <Tree.Folder name="test" />
+</Tree>
+
+## Common commands
+
+| Command | What it does |
+|---|---|
+| `npm test` | Runs the test suite. |
+| `npm run typecheck` | Type-checks without building. |
+| `npm run build` | Compiles to `dist/`. |
+| `npm run dev:api` | Runs the API with reload on save. |
+| `npm run mcp` | Runs the MCP server over stdio. |
+| `npm run docs` | Previews these docs at `http://localhost:3000`. |
+
+## Keep the docs in sync
+
+When you change behavior, update the docs in the same pull request:
+
+- API changes go in `docs/openapi.yaml`.
+- MCP tool changes go in `docs/mcp/tools.mdx`.
+- Every release gets an entry in `docs/changelog.mdx`.

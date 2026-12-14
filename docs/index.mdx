@@ -40,7 +40,6 @@ export const LandingPage = () => {
     { value: "12", label: "club profiles" },
     { value: "MIT", label: "licensed" },
   ];
-
   return (
     <div className="not-prose lp-root">
       <style>{`
@@ -58,8 +57,6 @@ export const LandingPage = () => {
         @keyframes lp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .lp-msg { animation: none; } }
       `}</style>
-
-      {/* Hero */}
       <section className="lp-glow" style={{ padding: "72px 24px 24px" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto", display: "grid", gap: 48, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", alignItems: "center" }}>
           <div>
@@ -82,8 +79,6 @@ export const LandingPage = () => {
               </a>
             </div>
           </div>
-
-          {/* Chat mock */}
           <div className="lp-card" style={{ padding: 18, display: "grid", gap: 12, fontSize: 14, boxShadow: "0 20px 60px -30px rgba(22,163,74,.5)" }} aria-label="Example AI caddie conversation">
             <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12, opacity: 0.6 }}>
               <span style={{ width: 8, height: 8, borderRadius: 99, background: "var(--lp-green)" }} /> Looper MCP server connected
@@ -101,8 +96,6 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
-
-      {/* Ball flight */}
       <section style={{ padding: "8px 24px 0" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <svg viewBox="0 0 1080 380" style={{ width: "100%", display: "block" }} role="img" aria-label="Animated driver flight carrying 274.8 yards">
@@ -127,7 +120,7 @@ export const LandingPage = () => {
               <animate attributeName="stroke-dashoffset" values="1400;0;0" keyTimes="0;0.65;1" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.15 0.55 0.35 1;0 0 1 1" />
             </path>
             <circle r="9" fill="#fff" stroke="#16a34a" strokeWidth="2">
-              <animateMotion path={flight} dur="4.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.65;1" calcMode="spline" keySplines="0.15 0.55 0.35 1;0 0 1 1" />
+              <animateMotion path="M 70 330 C 380 40, 790 10, 1010 330" dur="4.5s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.65;1" calcMode="spline" keySplines="0.15 0.55 0.35 1;0 0 1 1" />
             </circle>
             <circle cx="1010" cy="330" r="6" fill="none" stroke="#16a34a" strokeWidth="2" opacity="0">
               <animate attributeName="r" values="6;6;34;34" keyTimes="0;0.65;0.85;1" dur="4.5s" repeatCount="indefinite" />
@@ -142,8 +135,6 @@ export const LandingPage = () => {
           </svg>
         </div>
       </section>
-
-      {/* Stats */}
       <section style={{ padding: "32px 24px" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", borderTop: "1px solid var(--lp-line)", borderBottom: "1px solid var(--lp-line)" }}>
           {stats.map((s) => (
@@ -154,8 +145,6 @@ export const LandingPage = () => {
           ))}
         </div>
       </section>
-
-      {/* Three ways in */}
       <section style={{ padding: "40px 24px" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <h2 className="text-gray-900 dark:text-white" style={{ fontSize: 32, fontWeight: 800, letterSpacing: "-0.02em", margin: "0 0 8px" }}>One core, three ways in</h2>
@@ -174,8 +163,6 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
-
-      {/* Open source CTA */}
       <section style={{ padding: "24px 24px 88px" }}>
         <div className="lp-card lp-glow" style={{ maxWidth: 1120, margin: "0 auto", padding: "40px 32px", display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ maxWidth: 620, minWidth: 0 }}>

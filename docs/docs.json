@@ -20,27 +20,6 @@
     "content": "Looper v0.1.0 is out: shot simulation, plays-like distances, and an MCP server. [See what's new](/changelog)",
     "dismissible": true
   },
-  "navbar": {
-    "links": [
-      {
-        "label": "Ask AI",
-        "href": "/ask-ai"
-      },
-      {
-        "label": "Changelog",
-        "href": "/changelog"
-      },
-      {
-        "type": "github",
-        "href": "https://github.com/jasonellington/looper"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Get started",
-      "href": "/quickstart"
-    }
-  },
   "navigation": {
     "tabs": [
       {
@@ -52,8 +31,7 @@
             "pages": [
               "introduction",
               "quickstart",
-              "authentication",
-              "changelog"
+              "authentication"
             ]
           },
           {
@@ -117,6 +95,13 @@
             ]
           }
         ]
+      },
+      {
+        "tab": "Changelog",
+        "icon": "list-checks",
+        "pages": [
+          "changelog"
+        ]
       }
     ]
   },
@@ -148,7 +133,7 @@
     ]
   },
   "search": {
-    "prompt": "Search ball flight, clubs, MCP tools, or the API"
+    "prompt": "Search"
   },
   "redirects": [
     {

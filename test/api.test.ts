@@ -35,8 +35,8 @@ describe("API", () => {
 
   it("simulates in conditions", async () => {
     const shot = { ball_speed: 165, launch_angle: 12.5, spin: 2600 };
-    const post = (body: object) =>
-      app.request("/v1/shots/simulate", { method: "POST", headers: auth, body: JSON.stringify(body) }).then((r) => r.json());
+    const post = async (body: object) =>
+      (await app.request("/v1/shots/simulate", { method: "POST", headers: auth, body: JSON.stringify(body) })).json();
     const calm = await post(shot);
     const windy = await post({ ...shot, conditions: { wind_mph: 20, wind_from_deg: 0 } });
     expect(windy.carry_yd).toBeLessThan(calm.carry_yd);
@@ -53,6 +53,30 @@ describe("API", () => {
 
   it("reports the version", async () => {
     expect((await (await app.request("/health")).json()).version).toBe("0.2.0");
+  });
+
+  it("recommends a club from tour averages, then from your distances", async () => {
+    const fresh = createApp({ apiKey: "test_key", store: new SessionStore(mkdtempSync(join(tmpdir(), "looper-"))) });
+    const recommend = async (body: object) =>
+      (await fresh.request("/v1/recommend-club", { method: "POST", headers: auth, body: JSON.stringify(body) })).json();
+
+    const tour = await recommend({ distance_yd: 157, wind_mph: 10, wind_from_deg: 0, elevation_change_ft: 15 });
+    expect(tour.plays_like_yd).toBe(177.7);
+    expect(tour.source).toBe("tour_averages");
+
+    const data = readFileSync("examples/range-session.csv", "utf8");
+    await fresh.request("/v1/sessions", { method: "POST", headers: auth, body: JSON.stringify({ format: "looper-csv", data }) });
+    const mine = await recommend({ distance_yd: 160 });
+    expect(mine).toMatchObject({ club: "7i", source: "your_distances" });
+  });
+
+  it("404s a recommendation for an unknown session", async () => {
+    const res = await app.request("/v1/recommend-club", {
+      method: "POST",
+      headers: auth,
+      body: JSON.stringify({ distance_yd: 150, session_id: "ses_missing" }),
+    });
+    expect(res.status).toBe(404);
   });
 
   it("404s an unknown club", async () => {

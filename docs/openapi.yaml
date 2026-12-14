@@ -103,6 +103,46 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+  /v1/recommend-club:
+    post:
+      tags: [Course]
+      summary: Recommend a club
+      description: >-
+        Adjust a measured distance for conditions, then pick the club whose
+        carry is closest to the plays-like distance. Uses your imported
+        distances when you have any, otherwise the tour-average club profiles.
+        Between two clubs, it picks the closer one; on a tie, the longer one.
+      operationId: recommendClub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendClubRequest"
+            example:
+              distance_yd: 157
+              wind_mph: 10
+              wind_from_deg: 0
+              elevation_change_ft: 15
+      responses:
+        "200":
+          description: The recommended club and how its carry compares to the plays-like distance.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClubRecommendation"
+              example:
+                plays_like_yd: 177.7
+                club: 7i
+                carry_yd: 178.1
+                difference_yd: 0.4
+                source: tour_averages
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/clubs:
     get:
       tags: [Clubs]
@@ -417,6 +457,41 @@ components:
         crosswind_mph:
           type: number
           description: Crosswind component, in mph. Positive blows the ball left to right.
+    RecommendClubRequest:
+      allOf:
+        - $ref: "#/components/schemas/PlaysLikeRequest"
+        - type: object
+          properties:
+            session_id:
+              type: string
+              description: >-
+                Use distances from this session only. Omit to use every
+                imported session. Returns `404` if the session doesn't exist.
+              example: ses_3f9a2c1b
+    ClubRecommendation:
+      type: object
+      required: [plays_like_yd, club, carry_yd, difference_yd, source]
+      properties:
+        plays_like_yd:
+          type: number
+          description: The distance the shot plays after adjusting for conditions, in yards.
+        club:
+          type: string
+          description: The recommended club, such as `7i`.
+        carry_yd:
+          type: number
+          description: That club's carry, in yards.
+        difference_yd:
+          type: number
+          description: >-
+            Carry minus plays-like distance, in yards. Positive means the club
+            flies past the target; negative means it comes up short.
+        source:
+          type: string
+          enum: [your_distances, tour_averages]
+          description: >-
+            `your_distances` when the carries came from your imported sessions,
+            `tour_averages` when you have none.
     ClubId:
       type: string
       enum: [driver, 3w, 5w, hybrid, 3i, 4i, 5i, 6i, 7i, 8i, 9i, pw]

@@ -79,6 +79,7 @@
             "pages": [
               "POST /v1/shots/simulate",
               "POST /v1/plays-like",
+              "POST /v1/recommend-club",
               "GET /v1/clubs",
               "GET /v1/clubs/{club_id}",
               "POST /v1/sessions",

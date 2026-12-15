@@ -1,7 +1,7 @@
 ---
 title: "Tools reference"
 description: "Every tool the Looper MCP server exposes, with inputs and outputs."
-keywords: ["mcp tools", "reference", "simulate_shot", "plays_like", "get_my_distances"]
+keywords: ["mcp tools", "reference", "simulate_shot", "plays_like", "recommend_club", "get_my_distances"]
 icon: "wrench"
 ---
 
@@ -11,6 +11,7 @@ All tool results are JSON text with snake_case field names, matching the [REST A
 |---|---|---|
 | [`simulate_shot`](#simulate_shot) | Yes | Predict a shot's flight from launch numbers |
 | [`plays_like`](#plays_like) | Yes | Adjust a distance for wind, slope, temperature, and altitude |
+| [`recommend_club`](#recommend_club) | Yes | Pick a club for a shot in its conditions |
 | [`list_clubs`](#list_clubs) | Yes | Get tour-average club profiles |
 | [`import_session`](#import_session) | No | Load a CSV session |
 | [`list_sessions`](#list_sessions) | Yes | See imported sessions |
@@ -59,6 +60,18 @@ Adjusts a measured distance for conditions. Assistants should call this before r
 </ParamField>
 
 Returns `plays_like_yd`, each adjustment in `adjustments`, and `crosswind_mph`. See [Plays-like distance](/concepts/plays-like).
+
+## recommend_club
+
+Picks a club for a shot. It adjusts the distance for conditions like `plays_like`, then chooses the club whose carry is closest. It uses the golfer's imported distances when there are any, otherwise tour averages.
+
+Takes every `plays_like` parameter, plus:
+
+<ParamField body="session_id" type="string">
+  Use distances from one session only. Omit to use every session.
+</ParamField>
+
+Returns `plays_like_yd`, `club`, `carry_yd`, `difference_yd` (carry minus plays-like; positive means long), and `source` (`your_distances` or `tour_averages`). Returns an error if `session_id` doesn't match a session.
 
 ## list_clubs
 

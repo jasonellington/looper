@@ -25,6 +25,12 @@ These are rules of thumb that caddies and slope rangefinders use. They're simple
 
 <PlaysLikeCalculator />
 
+## From plays-like to a club
+
+[`POST /v1/recommend-club`](/api-reference/course/recommend-a-club) and the [`recommend_club`](/mcp/tools#recommend_club) tool take the same inputs, then pick the club whose carry is closest to the plays-like distance. With your imported sessions it compares against your own carries; without any, it uses the tour-average [club profiles](/api-reference/clubs/list-clubs).
+
+For the example above, 157 yards playing 177.7, the tour-average pick is a 7 iron, which carries 178.1, 0.4 yards past the target.
+
 ## Wind direction
 
 `wind_from_deg` is where the wind comes **from**, relative to your target line:

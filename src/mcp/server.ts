@@ -7,6 +7,7 @@ import { CLUBS, describeClub } from "../core/clubs.js";
 import { distancesByClub } from "../core/distances.js";
 import { simulateFlight } from "../core/flight.js";
 import { playsLike } from "../core/playsLike.js";
+import { recommendClub } from "../core/recommend.js";
 import { IMPORT_FORMATS, importSession } from "../importers/index.js";
 import { SessionStore } from "../store.js";
 import { VERSION } from "../version.js";
@@ -105,6 +106,49 @@ server.registerTool(
           temperatureF: args.temperature_f,
           altitudeFt: args.altitude_ft,
         }),
+      );
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+  },
+);
+
+server.registerTool(
+  "recommend_club",
+  {
+    title: "Recommend a club",
+    description:
+      "Pick a club for a shot: adjusts the distance for conditions, then chooses the club whose carry is closest. Uses the golfer's imported distances when there are any, otherwise tour averages.",
+    inputSchema: {
+      distance_yd: z.number().describe("Measured distance to the target in yards"),
+      wind_mph: z.number().optional().describe("Wind speed in mph"),
+      wind_from_deg: z
+        .number()
+        .optional()
+        .describe("Where the wind comes from relative to the target line: 0 headwind, 90 from the right, 180 tailwind, 270 from the left"),
+      elevation_change_ft: z.number().optional().describe("Target height minus player height in feet; positive is uphill"),
+      temperature_f: z.number().optional().describe("Air temperature in °F"),
+      altitude_ft: z.number().optional().describe("Course altitude above sea level in feet"),
+      session_id: z.string().optional().describe("Use distances from one session only; omit to use every session"),
+    },
+    annotations: { readOnlyHint: true },
+  },
+  async (args) => {
+    const sessions = args.session_id ? store.list().filter((s) => s.id === args.session_id) : store.list();
+    if (args.session_id && sessions.length === 0) return fail(`No session with id '${args.session_id}'.`);
+    try {
+      return json(
+        recommendClub(
+          {
+            distanceYd: args.distance_yd,
+            windMph: args.wind_mph,
+            windFromDeg: args.wind_from_deg,
+            elevationChangeFt: args.elevation_change_ft,
+            temperatureF: args.temperature_f,
+            altitudeFt: args.altitude_ft,
+          },
+          distancesByClub(sessions.flatMap((s) => s.shots)),
+        ),
       );
     } catch (e) {
       return fail((e as Error).message);

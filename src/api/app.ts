@@ -4,6 +4,7 @@ import { CLUBS, describeClub, getClub } from "../core/clubs.js";
 import { distancesByClub } from "../core/distances.js";
 import { InvalidLaunchError, simulateFlight } from "../core/flight.js";
 import { playsLike } from "../core/playsLike.js";
+import { recommendClub } from "../core/recommend.js";
 import { IMPORT_FORMATS, ImportError, importSession } from "../importers/index.js";
 import type { Session } from "../shots/schema.js";
 import { SessionStore } from "../store.js";
@@ -31,6 +32,10 @@ const PlaysLikeBody = z.object({
   elevation_change_ft: z.number().optional(),
   temperature_f: z.number().optional(),
   altitude_ft: z.number().optional(),
+});
+
+const RecommendClubBody = PlaysLikeBody.extend({
+  session_id: z.string().optional(),
 });
 
 const ImportBody = z.object({
@@ -128,6 +133,37 @@ export function createApp(options: { apiKey?: string; store?: SessionStore } = {
           altitude_yd: r.adjustments.altitudeYd,
         },
         crosswind_mph: r.crosswindMph,
+      });
+    } catch (e) {
+      if (e instanceof RangeError) return error(c, 400, "invalid_request", e.message);
+      throw e;
+    }
+  });
+
+  app.post("/v1/recommend-club", async (c) => {
+    const body = RecommendClubBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return error(c, 400, "invalid_request", z.prettifyError(body.error));
+    const { session_id } = body.data;
+    const sessions = session_id ? [store.get(session_id)].filter((s): s is Session => !!s) : store.list();
+    if (session_id && sessions.length === 0) return error(c, 404, "not_found", `No session with id '${session_id}'.`);
+    try {
+      const r = recommendClub(
+        {
+          distanceYd: body.data.distance_yd,
+          windMph: body.data.wind_mph,
+          windFromDeg: body.data.wind_from_deg,
+          elevationChangeFt: body.data.elevation_change_ft,
+          temperatureF: body.data.temperature_f,
+          altitudeFt: body.data.altitude_ft,
+        },
+        distancesByClub(sessions.flatMap((s) => s.shots)),
+      );
+      return c.json({
+        plays_like_yd: r.playsLikeYd,
+        club: r.club,
+        carry_yd: r.carryYd,
+        difference_yd: r.differenceYd,
+        source: r.source,
       });
     } catch (e) {
       if (e instanceof RangeError) return error(c, 400, "invalid_request", e.message);

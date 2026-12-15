@@ -7,3 +7,4 @@ export { distancesByClub, type ClubDistance } from "./core/distances.js";
 export { ShotSchema, SessionSchema, type Shot, type Session } from "./shots/schema.js";
 export { importSession, parseLooperCsv, ImportError, IMPORT_FORMATS, LOOPER_CSV_COLUMNS, type ImportFormat } from "./importers/index.js";
 export { SessionStore } from "./store.js";
+export { recommendClub, type ClubRecommendation, type RecommendationSource } from "./core/recommend.js";

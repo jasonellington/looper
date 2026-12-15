@@ -72,6 +72,16 @@ Sessions are saved to `sessions.json` in `LOOPER_DATA_DIR`, which defaults to `~
   </Tree.Folder>
 </Tree>
 
+## Delete a session
+
+To remove a session you imported by mistake, such as the sample session, send its id to [`DELETE /v1/sessions/{session_id}`](/api-reference/sessions/delete-a-session). Looper deletes the session and all of its shots, so they stop counting toward your distances. You can't undo this.
+
+```bash
+curl -X DELETE http://localhost:8787/v1/sessions/ses_3f9a1c2b
+```
+
+The API returns `204` when the session is deleted and `404` with code `not_found` when no session has that id.
+
 ## Troubleshooting
 
 <AccordionGroup>

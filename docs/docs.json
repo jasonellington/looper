@@ -85,6 +85,7 @@
               "POST /v1/sessions",
               "GET /v1/sessions",
               "GET /v1/sessions/{session_id}",
+              "DELETE /v1/sessions/{session_id}",
               "GET /v1/distances"
             ]
           },

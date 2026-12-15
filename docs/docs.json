@@ -57,7 +57,8 @@
               "guides/import-a-session",
               "guides/know-your-distances",
               "contributing/overview",
-              "contributing/add-an-importer"
+              "contributing/add-an-importer",
+              "guides/region-visibility-test"
             ]
           }
         ]

@@ -1,0 +1,21 @@
+---
+title: "Region visibility test"
+---
+
+This line is shown to everyone: ZEBRA-EVERYONE-7731.
+
+<Visibility for={{ groups: ["emea"] }}>
+EMEA-only content: EMEA-SECRET-4410. Use the Frankfurt sandbox.
+</Visibility>
+
+<Visibility for={{ groups: ["na"] }}>
+North America-only content: NA-SECRET-9925. Use the Virginia sandbox.
+</Visibility>
+
+<Visibility for="signed-in">
+Any signed-in reader: SIGNEDIN-SECRET-1188.
+</Visibility>
+
+<Visibility for="signed-out">
+Signed-out reader: SIGNEDOUT-ONLY-5520.
+</Visibility>

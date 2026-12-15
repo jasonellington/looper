@@ -35,8 +35,8 @@ describe("API", () => {
 
   it("simulates in conditions", async () => {
     const shot = { ball_speed: 165, launch_angle: 12.5, spin: 2600 };
-    const post = (body: object) =>
-      app.request("/v1/shots/simulate", { method: "POST", headers: auth, body: JSON.stringify(body) }).then((r) => r.json());
+    const post = async (body: object) =>
+      (await app.request("/v1/shots/simulate", { method: "POST", headers: auth, body: JSON.stringify(body) })).json();
     const calm = await post(shot);
     const windy = await post({ ...shot, conditions: { wind_mph: 20, wind_from_deg: 0 } });
     expect(windy.carry_yd).toBeLessThan(calm.carry_yd);
@@ -53,6 +53,17 @@ describe("API", () => {
 
   it("reports the version", async () => {
     expect((await (await app.request("/health")).json()).version).toBe("0.2.0");
+  });
+
+  it("deletes a session", async () => {
+    const data = readFileSync("examples/range-session.csv", "utf8");
+    const created = await (
+      await app.request("/v1/sessions", { method: "POST", headers: auth, body: JSON.stringify({ format: "looper-csv", data }) })
+    ).json();
+    const del = await app.request(`/v1/sessions/${created.id}`, { method: "DELETE", headers: auth });
+    expect(del.status).toBe(204);
+    expect((await app.request(`/v1/sessions/${created.id}`, { headers: auth })).status).toBe(404);
+    expect((await app.request(`/v1/sessions/${created.id}`, { method: "DELETE", headers: auth })).status).toBe(404);
   });
 
   it("404s an unknown club", async () => {

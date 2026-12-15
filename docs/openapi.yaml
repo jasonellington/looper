@@ -226,6 +226,27 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Sessions]
+      summary: Delete a session
+      description: >-
+        Permanently delete a session and all of its shots. Its shots stop
+        counting toward your distances. This can't be undone.
+      operationId: deleteSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          description: Session identifier, such as `ses_3f9a1c2b`.
+          schema:
+            type: string
+      responses:
+        "204":
+          description: The session was deleted.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/distances:
     get:
       tags: [Distances]

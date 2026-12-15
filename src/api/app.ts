@@ -163,6 +163,12 @@ export function createApp(options: { apiKey?: string; store?: SessionStore } = {
     return c.json(session);
   });
 
+  app.delete("/v1/sessions/:session_id", (c) => {
+    const id = c.req.param("session_id");
+    if (!store.delete(id)) return error(c, 404, "not_found", `No session with id \`${id}\`.`);
+    return c.body(null, 204);
+  });
+
   app.get("/v1/distances", (c) => {
     const sessionId = c.req.query("session_id");
     const sessions = sessionId ? [store.get(sessionId)].filter((s): s is Session => !!s) : store.list();

@@ -28,4 +28,13 @@ export class SessionStore {
     writeFileSync(this.file, JSON.stringify([...this.list(), session], null, 2));
     return session;
   }
+
+  /** Removes a session. Returns false if there was no session with that id. */
+  delete(id: string): boolean {
+    const sessions = this.list();
+    const remaining = sessions.filter((s) => s.id !== id);
+    if (remaining.length === sessions.length) return false;
+    writeFileSync(this.file, JSON.stringify(remaining, null, 2));
+    return true;
+  }
 }

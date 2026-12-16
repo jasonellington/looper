@@ -18,7 +18,7 @@ All tool results are JSON text with snake_case field names, matching the [REST A
 
 ## simulate_shot
 
-Simulates a shot's flight from launch monitor numbers.
+Simulates a shot's flight from launch monitor numbers, optionally in wind, heat or cold, and at altitude.
 
 <ParamField body="ball_speed" type="number" required>
   Ball speed in mph.
@@ -31,6 +31,24 @@ Simulates a shot's flight from launch monitor numbers.
 </ParamField>
 <ParamField body="spin_axis" type="number">
   Spin axis tilt in degrees. Positive curves right.
+</ParamField>
+<ParamField body="conditions" type="object">
+  Weather and altitude. Omit for 70°F at sea level with no wind.
+
+  <Expandable title="properties">
+    <ParamField body="wind_mph" type="number">
+      Wind speed in mph, from 0 to 60.
+    </ParamField>
+    <ParamField body="wind_from_deg" type="number">
+      Where the wind comes from, from 0 to 360 degrees: `0` headwind, `90` from the right, `180` tailwind, `270` from the left.
+    </ParamField>
+    <ParamField body="temperature_f" type="number">
+      Air temperature in °F, from -20 to 120.
+    </ParamField>
+    <ParamField body="altitude_ft" type="number">
+      Altitude above sea level in feet, from -1,500 to 15,000.
+    </ParamField>
+  </Expandable>
 </ParamField>
 
 Returns `carry_yd`, `total_yd`, `roll_yd`, `apex_ft`, `descent_angle_deg`, `flight_time_s`, and `lateral_yd`. See [Ball flight](/concepts/ball-flight).
@@ -75,7 +93,7 @@ Imports a session from a CSV file or raw CSV text.
   Raw CSV text.
 </ParamField>
 <ParamField body="format" type="string" default="looper-csv">
-  The file format. `looper-csv` is the only format in v0.1.0.
+  The file format. `looper-csv` is the only format in v0.2.0.
 </ParamField>
 <ParamField body="name" type="string">
   A label for the session, such as `Tuesday range`.

@@ -17,7 +17,7 @@
     "library": "lucide"
   },
   "banner": {
-    "content": "Looper v0.1.0 is out: shot simulation, plays-like distances, and an MCP server. [See what's new](/changelog)",
+    "content": "Looper v0.2.0 is out: simulate shots in wind, temperature, and altitude. [See what's new](/changelog)",
     "dismissible": true
   },
   "navigation": {
